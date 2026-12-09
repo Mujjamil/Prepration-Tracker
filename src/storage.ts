@@ -37,6 +37,7 @@ function hydrate(body: Tracker, id: string): Tracker {
           done: topic.done ?? false,
           revise: topic.revise ?? false,
           notes: topic.notes ?? "",
+          examples: topic.examples ?? [],
         })),
       })),
     })),

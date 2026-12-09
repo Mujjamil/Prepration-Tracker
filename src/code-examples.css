@@ -1,0 +1,112 @@
+.code-examples {
+  margin-top: 8px;
+  min-width: 0;
+}
+.code-example {
+  background: #f6f7fc;
+  border: 1px solid var(--st-line);
+  border-radius: 10px;
+  margin: 10px 0;
+  overflow: hidden;
+}
+.code-actions,
+.code-confirm,
+.code-add {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.code-actions,
+.code-confirm {
+  padding: 5px 9px;
+  background: #e9ecf6;
+  color: #45455c;
+}
+.code-actions button,
+.code-actions select,
+.code-confirm button,
+.code-add {
+  padding: 4px 7px;
+  border-radius: 5px;
+  min-height: 32px;
+  font-size: 0.8rem;
+}
+.code-actions select,
+.code-confirm button {
+  border: 1px solid var(--st-line);
+}
+.code-edit {
+  margin-left: auto;
+}
+.code-actions button:hover,
+.code-add:hover {
+  background: var(--st-tint);
+}
+.code-example pre,
+.st-note .code-input {
+  font:
+    400 0.87rem/1.65 ui-monospace,
+    SFMono-Regular,
+    Consolas,
+    monospace;
+  tab-size: 4;
+  white-space: pre;
+  overflow: auto;
+  margin: 0;
+  padding: 12px;
+  color: #20243a;
+}
+.code-example pre {
+  max-height: 26rem;
+}
+.st-note .code-input {
+  border: 0;
+  border-radius: 0;
+}
+.code-empty {
+  padding: 12px;
+}
+.code-add {
+  color: var(--st-blue);
+  border: 1px solid var(--st-line);
+}
+.code-example :is(.hljs-keyword, .hljs-selector-tag, .hljs-literal) {
+  color: #653a96;
+}
+.code-example :is(.hljs-string, .hljs-attr, .hljs-regexp) {
+  color: #166448;
+}
+.code-example :is(.hljs-number, .hljs-type, .hljs-title, .hljs-name) {
+  color: #904729;
+}
+.code-example .hljs-comment {
+  color: #585f71;
+  font-style: italic;
+}
+[data-theme="dark"] .code-example {
+  background: #171d2c;
+}
+[data-theme="dark"] :is(.code-actions, .code-confirm) {
+  background: #30394e;
+  color: var(--ink);
+}
+[data-theme="dark"] .code-example pre {
+  color: var(--ink);
+}
+[data-theme="dark"]
+  .code-example
+  :is(.hljs-keyword, .hljs-selector-tag, .hljs-literal) {
+  color: #d6adff;
+}
+[data-theme="dark"] .code-example :is(.hljs-string, .hljs-attr, .hljs-regexp) {
+  color: #97deb8;
+}
+[data-theme="dark"]
+  .code-example
+  :is(.hljs-number, .hljs-type, .hljs-title, .hljs-name) {
+  color: #f6c397;
+}
+[data-theme="dark"] .code-example .hljs-comment {
+  color: #bbc4d5;
+}

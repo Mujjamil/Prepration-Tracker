@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import {
   ArrowDown,
@@ -30,6 +30,8 @@ import {
 import { progress, uid } from "./model";
 import type { Phase, Section, Topic, Tracker } from "./model";
 import "./study.css";
+
+const CodeExamples = lazy(() => import("./CodeExamples"));
 
 type Props = {
   tracker: Tracker;
@@ -160,6 +162,10 @@ function RemovalDialog({
   useEffect(() => {
     dialog.current?.showModal();
   }, []);
+  const exampleCount = item.topics.reduce(
+    (sum, t) => sum + (t.examples?.length ?? 0),
+    0,
+  );
   const notes = item.topics.filter((topic) => topic.notes.trim()).length;
   return (
     <dialog
@@ -178,7 +184,10 @@ function RemovalDialog({
           </>
         )}
         {item.topics.length} {item.topics.length === 1 ? "topic" : "topics"} and{" "}
-        {notes} {notes === 1 ? "saved note" : "saved notes"}.
+        {notes} {notes === 1 ? "saved note" : "saved notes"}
+        {exampleCount > 0 &&
+          ` plus ${exampleCount} code example${exampleCount === 1 ? "" : "s"}`}
+        .
       </p>
       <div className="st-dialog-actions">
         <button className="st-btn" autoFocus onClick={onClose}>
@@ -238,7 +247,14 @@ export default function Study({
       return false;
     return (
       !needle ||
-      [topic.number, topic.title, topic.notes, phase.title, owner.title]
+      [
+        topic.number,
+        topic.title,
+        topic.notes,
+        ...(topic.examples ?? []).map((example) => example.code),
+        phase.title,
+        owner.title,
+      ]
         .join(" ")
         .toLocaleLowerCase()
         .includes(needle)
@@ -428,7 +444,9 @@ export default function Study({
           <button
             className={
               "st-icon " +
-              (topic.notes || openNotes.has(topic.id) ? "st-has-note" : "")
+              (topic.notes || topic.examples?.length || openNotes.has(topic.id)
+                ? "st-has-note"
+                : "")
             }
             aria-label={"Notes for " + topic.title}
             aria-expanded={openNotes.has(topic.id)}
@@ -440,20 +458,30 @@ export default function Study({
         </div>
       </div>
       {openNotes.has(topic.id) && (
-        <label className="st-note">
-          Personal notes
-          <textarea
-            aria-label={"Personal notes for " + topic.title}
-            rows={3}
-            placeholder="Write a reminder, example, or question…"
-            value={topic.notes}
-            onChange={(e) =>
-              setTopic(topic.id, owner.id, {
-                notes: e.target.value,
-              })
-            }
-          />
-        </label>
+        <div className="st-note">
+          <label>
+            Personal notes
+            <textarea
+              aria-label={"Personal notes for " + topic.title}
+              rows={3}
+              placeholder="Write a reminder, example, or question…"
+              value={topic.notes}
+              onChange={(e) =>
+                setTopic(topic.id, owner.id, {
+                  notes: e.target.value,
+                })
+              }
+            />
+          </label>
+          <Suspense fallback={<small>Loading code editor…</small>}>
+            <CodeExamples
+              examples={topic.examples ?? []}
+              onChange={(examples) =>
+                setTopic(topic.id, owner.id, { examples })
+              }
+            />
+          </Suspense>
+        </div>
       )}
     </article>
   );

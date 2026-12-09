@@ -1,0 +1,43 @@
+import { expect, test } from "@playwright/test";
+
+test("code examples retain indentation and language with a topic's notes", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto("/");
+  await page
+    .getByRole("button", { name: "Continue", exact: true })
+    .first()
+    .click();
+  const notes = page.getByRole("button", { name: /^Notes for / }).first();
+  await notes.click();
+  const answer = page.getByRole("textbox", { name: /^Personal notes for / });
+  await answer.fill("Return the first row of the result.");
+  await page.getByRole("button", { name: "Add code" }).click();
+  await page.getByLabel("Code language").selectOption("SQL");
+  const source = "SELECT name\n    FROM students\n    LIMIT 1;";
+  await page.getByRole("textbox", { name: "Code example" }).fill(source);
+  await page.getByRole("button", { name: "Done", exact: true }).click();
+  await expect(page.locator("pre code .hljs-keyword").first()).toHaveText(
+    "SELECT",
+  );
+  await page.reload();
+  await notes.click();
+  await expect(answer).toHaveValue("Return the first row of the result.");
+  expect(await page.locator("pre code").textContent()).toBe(source);
+  await page.getByRole("button", { name: "Edit code" }).click();
+  await expect(page.getByLabel("Code language")).toHaveValue("SQL");
+  await page.getByLabel("Code language").selectOption("HTML");
+  const html = "<strong>" + "sample".repeat(40) + "</strong>";
+  await page.getByRole("textbox", { name: "Code example" }).fill(html);
+  await page.getByRole("button", { name: "Done", exact: true }).click();
+  expect(await page.locator("pre code").textContent()).toBe(html);
+  await expect(page.locator("pre strong")).toHaveCount(0);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(320);
+  await page.getByRole("button", { name: "Remove code example" }).click();
+  await page.getByRole("button", { name: "Delete example" }).click();
+  await expect(page.locator("pre code")).toHaveCount(0);
+  await expect(answer).toHaveValue("Return the first row of the result.");
+});

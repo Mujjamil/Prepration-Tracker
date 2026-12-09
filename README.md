@@ -54,6 +54,7 @@ Use the appearance selector in the top bar to choose **Light**, **Dark**, or **S
 
 1. On **My Trackers**, choose **Create tracker**. Pick **Use template** under a subject, enter a name, and create it. **Start from scratch** gives you an empty outline with an **Add topic** action.
 2. Choose a section from the outline on desktop or the section picker on mobile. Check a topic when you finish it. For example, you can complete **String Constant Pool**, turn on **Revise again**, and add a note about what to practice next.
+   In **Personal notes**, type your answer and choose **Add code** to attach a snippet. Select a language, paste the code, then choose **Done** to see syntax highlighting. You can add several examples. Code examples are private and excluded from shared templates.
 3. Open **Revision** to revisit flagged topics. Search and filters narrow the list on screen. Progress always uses completed topics divided by all topics in the tracker.
 4. Read the four figures below the tracker title to see overall progress, completed topics, completed modules, and completed priority topics. Each section is a module. A nonempty module is complete when all its topics are checked. Open **Modules** to browse all sections together and filter by **Priority** or **Pending**. Expand an individual module or use **Expand all** and **Collapse all**.
 5. Use **Edit tracker** to add, rename, reorder, move, or remove content. Use the options button on a dashboard card to rename, duplicate, delete, or share the tracker. **Continue** reopens the last section.

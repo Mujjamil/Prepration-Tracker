@@ -830,7 +830,7 @@ function App() {
             <>
               <p>
                 Delete “{target.title}” and its {topics(target).length} topics,
-                including all saved notes?
+                including all saved notes and code examples?
               </p>
               <button
                 disabled={busy}

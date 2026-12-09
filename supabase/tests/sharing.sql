@@ -11,7 +11,7 @@ insert into auth.users(id) values
 set local role authenticated;
 select set_config('request.jwt.claim.sub',current_setting('test.account_a'),true);
 insert into public.trackers(id,body) values (current_setting('test.source')::uuid,
-  '{"title":"Java","lastSection":"private","phases":[{"title":"Foundations","sections":[{"title":"Strings","topics":[{"number":"1.1","title":"String Constant Pool","starred":true,"done":true,"revise":true,"notes":"private note"}]}]}]}');
+  '{"title":"Java","lastSection":"private","phases":[{"title":"Foundations","sections":[{"title":"Strings","topics":[{"number":"1.1","title":"String Constant Pool","starred":true,"done":true,"revise":true,"notes":"private note","examples":[{"id":"ex","language":"SQL","code":"SELECT 1"}]}]}]}]}');
 select set_config('test.token', public.share_tracker(current_setting('test.source')::uuid)::text, true);
 
 set local role anon;

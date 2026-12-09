@@ -1,3 +1,9 @@
+export interface CodeExample {
+  id: string;
+  language: string;
+  code: string;
+}
+
 export interface Topic {
   id: string;
   number: string;
@@ -6,6 +12,7 @@ export interface Topic {
   done: boolean;
   revise: boolean;
   notes: string;
+  examples?: CodeExample[];
 }
 export interface Section {
   id: string;
