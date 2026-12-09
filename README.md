@@ -50,6 +50,8 @@ For local study, Vite is the only server you start. For accounts, the browser co
 
 ## Use the tracker
 
+Use the appearance selector in the top bar to choose **Light**, **Dark**, or **System**. System follows your device automatically. Your choice is saved in this browser.
+
 1. On **My Trackers**, choose **Create tracker**. Pick **Use template** under a subject, enter a name, and create it. **Start from scratch** gives you an empty outline with an **Add topic** action.
 2. Choose a section from the outline on desktop or the section picker on mobile. Check a topic when you finish it. For example, you can complete **String Constant Pool**, turn on **Revise again**, and add a note about what to practice next.
 3. Open **Revision** to revisit flagged topics. Search and filters narrow the list on screen. Progress always uses completed topics divided by all topics in the tracker.
@@ -102,7 +104,7 @@ Open [the production preview](http://127.0.0.1:4173/) after the preview command 
 
 The unit tests exercise TXT imports, including detached priority and checkbox markers. The build type-checks the app before bundling it.
 
-With Google Chrome installed, run `npm run test:e2e`. If Chrome is missing, install it with `npx playwright install chrome`. Run browser tests with the Supabase variables unset and port 5173 available for the local test server. Playwright creates isolated browser contexts for these checks. The eight browser tests cover module progress and filtering, dashboard CRUD, independent duplicates, study notes and revision, moving and reordering topics, refresh and resume, mobile section selection, both TXT import modes, and retry after a failed save.
+With Google Chrome installed, run `npm run test:e2e`. If Chrome is missing, install it with `npx playwright install chrome`. Run browser tests with the Supabase variables unset and port 5173 available for the local test server. Playwright creates isolated browser contexts for these checks. The browser tests cover appearance preferences, module progress and filtering, dashboard CRUD, independent duplicates, study notes and revision, moving and reordering topics, refresh and resume, mobile section selection, both TXT import modes, and retry after a failed save.
 
 `supabase/tests/sharing.sql` is a repeatable database regression test. Run it in a test project's SQL Editor after the migration. It creates two temporary user IDs, switches between the PostgreSQL anonymous and authenticated roles, and rolls back. The migration and this suite passed in PGlite with simulated Supabase auth roles. No live Supabase project or account credentials were available for end-to-end account testing.
 

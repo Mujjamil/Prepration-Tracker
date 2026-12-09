@@ -45,6 +45,8 @@ import Study from "./Study";
 import Import from "./Import";
 import "./style.css";
 import "./glass.css";
+import "./appearance.css";
+import ThemePicker from "./ThemePicker";
 
 const builtins = [template("java"), template("data")];
 const message = (e: unknown) =>
@@ -309,7 +311,9 @@ function App() {
       >
         <a href="/#home" className="brand">
           <img src="/mark.svg" alt="" />
-          <span>Prepration <em>Tracker</em></span>
+          <span>
+            Prepration <em>Tracker</em>
+          </span>
         </a>
         <div className="rail-group">
           <div className="rail-label">Workspace</div>
@@ -373,13 +377,16 @@ function App() {
             <ChevronRight size={13} />
             <strong>{nav}</strong>
           </div>
-          <div className="top-date">
-            <CalendarDays size={15} />
-            {new Date().toLocaleDateString("en-US", {
-              month: "short",
-              day: "numeric",
-              year: "numeric",
-            })}
+          <div className="header-tools">
+            <div className="top-date">
+              <CalendarDays size={15} />
+              {new Date().toLocaleDateString("en-US", {
+                month: "short",
+                day: "numeric",
+                year: "numeric",
+              })}
+            </div>
+            <ThemePicker />
           </div>
         </header>
         <div className="workspace">
