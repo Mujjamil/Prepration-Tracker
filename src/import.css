@@ -1,0 +1,226 @@
+.imp-panel {
+  margin: 0;
+  min-inline-size: 0;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  width: 100%;
+}
+.imp-panel h2,
+.imp-panel h3 {
+  margin: 0 0 0.8rem;
+}
+.imp-source,
+.imp-preview {
+  background: var(--card, #fff);
+  border: 1px solid #dfe3eb;
+  border-radius: 12px;
+  padding: clamp(1rem, 3vw, 1.65rem);
+}
+.imp-source-head,
+.imp-heading-fields,
+.imp-progress,
+.imp-choice {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+.imp-source-head {
+  justify-content: space-between;
+  margin-bottom: 0.7rem;
+}
+.imp-source-head h2 {
+  margin: 0;
+}
+.imp-file,
+.imp-create {
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid currentColor;
+  border-radius: 7px;
+  padding: 0.55rem 0.9rem;
+  background: transparent;
+}
+.imp-file {
+  position: relative;
+  overflow: hidden;
+}
+.imp-file input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+}
+.imp-file:focus-within {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+.imp-control {
+  display: grid;
+  gap: 0.3rem;
+  min-width: 0;
+  font-size: 0.86rem;
+}
+.imp-panel
+  :is(
+    input:not([type="file"], [type="radio"], [type="checkbox"]),
+    textarea,
+    select
+  ) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  border: 1px solid #c0c4d1;
+  border-radius: 6px;
+  padding: 0.5rem 0.65rem;
+  background: #fff;
+  font: inherit;
+  color: inherit;
+}
+.imp-source textarea {
+  margin: 0.35rem 0;
+  font-family: ui-monospace, monospace !important;
+  resize: vertical;
+}
+.imp-preview,
+.imp-message {
+  margin-top: 1rem;
+}
+.imp-title {
+  max-width: 46rem;
+}
+.imp-count {
+  color: #606978;
+  font-size: 0.9rem;
+  margin: 0.8rem 0;
+}
+.imp-tree {
+  margin: 1rem 0;
+}
+.imp-tree details {
+  border-top: 1px solid #dfe3eb;
+}
+.imp-tree summary {
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+  padding: 0.65rem 0.3rem;
+}
+.imp-phase > summary,
+.imp-section > summary {
+  font-weight: 650;
+}
+.imp-section,
+.imp-topic {
+  margin-inline-start: clamp(0.35rem, 2vw, 1.4rem);
+}
+.imp-topic-num,
+.imp-section small {
+  color: #606978;
+  font-variant-numeric: tabular-nums;
+}
+.imp-heading-fields,
+.imp-topic-fields {
+  padding: 0 0.35rem 0.75rem;
+  align-items: end;
+  flex-wrap: wrap;
+}
+.imp-heading-fields > .imp-control:first-child {
+  flex: 1 1 12rem;
+}
+.imp-topic-fields {
+  display: grid;
+  grid-template-columns: minmax(5rem, 0.4fr) minmax(0, 1fr);
+  gap: 0.5rem;
+}
+.imp-wide {
+  grid-column: 1/-1;
+}
+.imp-review {
+  background: #faf6e8;
+  padding: 1rem;
+  border-radius: 6px;
+}
+.imp-review-line pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 0.5rem 0;
+}
+.imp-progress {
+  flex-wrap: wrap;
+  margin: 0.9rem 0;
+  border: 0;
+  padding: 0;
+  gap: 1rem;
+}
+.imp-progress legend {
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+}
+.imp-choice {
+  gap: 0.45rem;
+  font-size: 0.9rem;
+}
+.imp-choice input {
+  width: auto;
+  margin: 0;
+}
+.imp-create {
+  background: var(--accent, #5044bb);
+  color: white;
+  border-color: transparent;
+}
+.imp-create:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.imp-text-btn {
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  cursor: pointer;
+  color: inherit;
+}
+.imp-message {
+  padding: 0.8rem;
+  background: #faf2de;
+  color: #5d4723;
+  border-radius: 6px;
+}
+@media (max-width: 540px) {
+  .imp-heading-fields,
+  .imp-topic-fields {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .imp-source-head {
+    flex-wrap: wrap;
+  }
+  .imp-tree summary {
+    padding: 0.8rem 0.15rem;
+  }
+  .imp-panel :is(select, input, textarea) {
+    font-size: 16px !important;
+  }
+}
+.imp-reorder {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+.imp-reorder button {
+  font: inherit;
+  font-size: 0.85rem;
+  border: 1px solid #c0c4d1;
+  border-radius: 5px;
+  padding: 0.35rem 0.65rem;
+  background: #fff;
+  cursor: pointer;
+}
+.imp-reorder button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}

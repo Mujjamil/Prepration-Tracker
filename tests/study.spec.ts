@@ -1,0 +1,202 @@
+import { expect, test } from "@playwright/test";
+
+test("creates a private scratch tracker and builds an editable outline", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page
+    .getByRole("button", { name: "Create tracker", exact: true })
+    .click();
+  await page.getByRole("button", { name: /Start from scratch/ }).click();
+  const modal = page.getByRole("dialog");
+  await modal.getByLabel("Tracker name").fill("Systems interview");
+  await modal.getByRole("button", { name: "Create tracker" }).click();
+  await expect(page.getByRole("progressbar")).toHaveAttribute(
+    "aria-valuenow",
+    "0",
+  );
+  await expect(page.getByText("0/0", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Add topic", exact: true }).click();
+  await page
+    .getByRole("textbox", { name: "Topic 1 name", exact: true })
+    .fill("Cache invalidation");
+  await page.getByRole("button", { name: "Add phase", exact: true }).click();
+  await page.getByRole("textbox", { name: "Phase 2 name" }).fill("Interviews");
+  await page
+    .getByRole("button", { name: "Add section", exact: true })
+    .last()
+    .click();
+  await page
+    .getByRole("textbox", { name: "Section 1 name in Interviews", exact: true })
+    .fill("Practice");
+  await page.getByRole("button", { name: "Add topic", exact: true }).click();
+  await page
+    .getByRole("textbox", { name: "Topic 1 name", exact: true })
+    .fill("Design a queue");
+  await page.getByRole("button", { name: "Done editing" }).click();
+  await page.getByRole("checkbox", { name: "Complete Design a queue" }).check();
+  await expect(page.getByText("1/2", { exact: true })).toBeVisible();
+  await expect(page.getByRole("progressbar")).toHaveAttribute(
+    "aria-valuenow",
+    "50",
+  );
+  await page.locator(".st-back").click();
+  await page
+    .locator("article")
+    .filter({ has: page.getByRole("heading", { name: "Systems interview" }) })
+    .getByRole("button", { name: "Continue" })
+    .click();
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "Practice", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("checkbox", { name: "Complete Design a queue" }),
+  ).toBeChecked();
+});
+
+test("studies, revisits, reorders, and moves a topic with its notes", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page
+    .locator("article")
+    .filter({
+      has: page.getByRole("heading", { name: "Java Full Stack", exact: true }),
+    })
+    .getByRole("button", { name: "Continue" })
+    .click();
+  await page.getByRole("button", { name: "Hide outline" }).click();
+  await expect(page.locator("#study-outline")).toBeHidden();
+  await page.getByRole("button", { name: "Show outline" }).click();
+  await page.getByRole("button", { name: /^Strings/ }).click();
+  await page
+    .getByRole("checkbox", {
+      name: "Complete String Constant Pool",
+      exact: true,
+    })
+    .check();
+  await page
+    .getByRole("button", { name: "Revise again: String Constant Pool" })
+    .click();
+  await page
+    .getByRole("button", { name: "Notes for String Constant Pool" })
+    .click();
+  await page
+    .getByRole("textbox", { name: "Personal notes for String Constant Pool" })
+    .fill("Review interned references");
+  await page
+    .locator(".st-view-tabs")
+    .getByRole("button", { name: /^Revision/ })
+    .click();
+  await expect(
+    page.getByRole("checkbox", { name: "Complete String Constant Pool" }),
+  ).toBeChecked();
+  await expect(
+    page.getByRole("textbox", {
+      name: "Personal notes for String Constant Pool",
+    }),
+  ).toHaveValue("Review interned references");
+  await page.getByRole("button", { name: "Study", exact: true }).click();
+  await page.getByRole("searchbox", { name: "Search topics" }).fill("HashMap");
+  await expect(
+    page.getByRole("checkbox", { name: "Complete How HashMap works" }),
+  ).toBeVisible();
+  await expect(page.getByRole("progressbar")).toHaveAttribute(
+    "aria-valuenow",
+    "3",
+  );
+  await page.getByRole("button", { name: "Edit tracker" }).click();
+  await page
+    .getByRole("button", {
+      name: "Move String Constant Pool down",
+      exact: true,
+    })
+    .click();
+  await expect(
+    page.getByRole("textbox", { name: "Topic 2 name", exact: true }),
+  ).toHaveValue("String Constant Pool");
+  await page
+    .getByRole("textbox", { name: "Topic 2 name", exact: true })
+    .fill("Interned strings");
+  await page
+    .getByRole("combobox", { name: "Move Interned strings to section" })
+    .selectOption({ label: "Java foundations / Core Java" });
+  await page.getByRole("button", { name: "Delete section Core Java" }).click();
+  await expect(page.getByRole("dialog")).toContainText(
+    "5 topics and 1 saved note",
+  );
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  await page.getByRole("button", { name: "Done editing" }).click();
+  await page.setViewportSize({ width: 375, height: 740 });
+  await page
+    .getByRole("combobox", { name: "Study section" })
+    .selectOption({ label: "Core Java" });
+  await expect(
+    page.getByRole("checkbox", { name: "Complete Interned strings" }),
+  ).toBeChecked();
+  await expect(
+    page.getByRole("button", { name: "Notes for Interned strings" }),
+  ).toHaveAttribute("aria-expanded", "true");
+  await expect(
+    page.getByRole("textbox", { name: "Personal notes for Interned strings" }),
+  ).toHaveValue("Review interned references");
+  await expect(
+    page.getByRole("button", { name: "Revise again: Interned strings" }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+    .toBeLessThanOrEqual(375);
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "Core Java", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("checkbox", { name: "Complete Interned strings" }),
+  ).toBeChecked();
+});
+
+test("confirms destructive changes and falls back to a remaining section", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page
+    .locator("article")
+    .filter({
+      has: page.getByRole("heading", { name: "Java Full Stack", exact: true }),
+    })
+    .getByRole("button", { name: "Continue" })
+    .click();
+  await page.getByRole("button", { name: /^Strings/ }).click();
+  await page.getByRole("button", { name: "Edit tracker" }).click();
+  await page
+    .getByRole("button", { name: "Delete section Strings", exact: true })
+    .click();
+  await expect(page.getByRole("dialog")).toContainText(
+    "4 topics and 0 saved notes",
+  );
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Delete section", exact: true })
+    .click();
+  await page.getByRole("button", { name: "Done editing" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Core Java", exact: true }),
+  ).toBeVisible();
+  await page
+    .locator(".st-view-tabs")
+    .getByRole("button", { name: /^Revision/ })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Your revision list is clear" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Study", exact: true }).click();
+  await page.getByRole("searchbox").fill("unknown query not found");
+  await expect(
+    page.getByRole("heading", { name: "No matching topics" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Clear search and filters" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Core Java", exact: true }),
+  ).toBeVisible();
+});
