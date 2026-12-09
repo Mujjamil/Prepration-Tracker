@@ -53,7 +53,8 @@ For local study, Vite is the only server you start. For accounts, the browser co
 1. On **My Trackers**, choose **Create tracker**. Pick **Use template** under a subject, enter a name, and create it. **Start from scratch** gives you an empty outline with an **Add topic** action.
 2. Choose a section from the outline on desktop or the section picker on mobile. Check a topic when you finish it. For example, you can complete **String Constant Pool**, turn on **Revise again**, and add a note about what to practice next.
 3. Open **Revision** to revisit flagged topics. Search and filters narrow the list on screen. Progress always uses completed topics divided by all topics in the tracker.
-4. Use **Edit tracker** to add, rename, reorder, move, or remove content. Use the options button on a dashboard card to rename, duplicate, delete, or share the tracker. **Continue** reopens the last section.
+4. Read the four figures below the tracker title to see overall progress, completed topics, completed modules, and completed priority topics. Each section is a module. A nonempty module is complete when all its topics are checked. Open **Modules** to browse all sections together and filter by **Priority** or **Pending**. Expand an individual module or use **Expand all** and **Collapse all**.
+5. Use **Edit tracker** to add, rename, reorder, move, or remove content. Use the options button on a dashboard card to rename, duplicate, delete, or share the tracker. **Continue** reopens the last section.
 
 ### Import a TXT tracker
 
@@ -101,7 +102,7 @@ Open [the production preview](http://127.0.0.1:4173/) after the preview command 
 
 The unit tests exercise TXT imports, including detached priority and checkbox markers. The build type-checks the app before bundling it.
 
-With Google Chrome installed, run `npm run test:e2e`. If Chrome is missing, install it with `npx playwright install chrome`. Run browser tests with the Supabase variables unset and port 5173 available for the local test server. Playwright creates isolated browser contexts for these checks. The seven browser tests cover dashboard CRUD, independent duplicates, study notes and revision, moving and reordering topics, refresh and resume, mobile section selection, both TXT import modes, and retry after a failed save.
+With Google Chrome installed, run `npm run test:e2e`. If Chrome is missing, install it with `npx playwright install chrome`. Run browser tests with the Supabase variables unset and port 5173 available for the local test server. Playwright creates isolated browser contexts for these checks. The eight browser tests cover module progress and filtering, dashboard CRUD, independent duplicates, study notes and revision, moving and reordering topics, refresh and resume, mobile section selection, both TXT import modes, and retry after a failed save.
 
 `supabase/tests/sharing.sql` is a repeatable database regression test. Run it in a test project's SQL Editor after the migration. It creates two temporary user IDs, switches between the PostgreSQL anonymous and authenticated roles, and rolls back. The migration and this suite passed in PGlite with simulated Supabase auth roles. No live Supabase project or account credentials were available for end-to-end account testing.
 

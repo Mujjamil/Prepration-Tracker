@@ -15,7 +15,9 @@ test("creates a private scratch tracker and builds an editable outline", async (
     "aria-valuenow",
     "0",
   );
-  await expect(page.getByText("0/0", { exact: true })).toBeVisible();
+  await expect(
+    page.locator("dt").filter({ hasText: "Topics completed" }).locator("+ dd"),
+  ).toHaveText("0/0");
   await page.getByRole("button", { name: "Add topic", exact: true }).click();
   await page
     .getByRole("textbox", { name: "Topic 1 name", exact: true })
@@ -35,7 +37,9 @@ test("creates a private scratch tracker and builds an editable outline", async (
     .fill("Design a queue");
   await page.getByRole("button", { name: "Done editing" }).click();
   await page.getByRole("checkbox", { name: "Complete Design a queue" }).check();
-  await expect(page.getByText("1/2", { exact: true })).toBeVisible();
+  await expect(
+    page.locator("dt").filter({ hasText: "Topics completed" }).locator("+ dd"),
+  ).toHaveText("1/2");
   await expect(page.getByRole("progressbar")).toHaveAttribute(
     "aria-valuenow",
     "50",
@@ -199,4 +203,42 @@ test("confirms destructive changes and falls back to a remaining section", async
   await expect(
     page.getByRole("heading", { name: "Core Java", exact: true }),
   ).toBeVisible();
+});
+
+test("module dashboard tracks completion and priority across filters on mobile", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto("/");
+  await page
+    .locator("article")
+    .filter({ has: page.getByRole("heading", { name: "Java Full Stack" }) })
+    .getByRole("button", { name: "Continue" })
+    .click();
+  const summary = page.getByRole("region", { name: "Tracker progress" });
+  const value = (label: string) =>
+    summary.locator("dt").filter({ hasText: label }).locator("+ dd");
+  await expect(value("Modules completed")).toHaveText("0/9");
+  await page.getByRole("button", { name: "Modules", exact: true }).click();
+  const browser = page.getByRole("region", { name: "Module browser" });
+  await browser.getByRole("button", { name: "Expand all" }).click();
+  const core = browser
+    .locator(".st-module")
+    .filter({ has: page.getByRole("button", { name: /Core Java.*complete/ }) });
+  for (const checkbox of await core.getByRole("checkbox").all())
+    await checkbox.check();
+  await expect(value("Overall progress")).toHaveText("11%");
+  await expect(value("Topics completed")).toHaveText("4/35");
+  await expect(value("Modules completed")).toHaveText("1/9");
+  await expect(value("Priority topics")).toHaveText("1/9");
+  await browser.getByRole("button", { name: "Priority", exact: true }).click();
+  await expect(browser.getByRole("checkbox")).toHaveCount(9);
+  await browser.getByRole("button", { name: "Pending", exact: true }).click();
+  await expect(browser.getByRole("checkbox")).toHaveCount(31);
+  await expect(value("Topics completed")).toHaveText("4/35");
+  await browser.getByRole("button", { name: "Collapse all" }).click();
+  await expect(browser.getByRole("checkbox")).toHaveCount(0);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(320);
 });

@@ -202,6 +202,8 @@ export default function Study({
   const [edit, setEdit] = useState(false);
   const [mobileOutline, setMobileOutline] = useState(false);
   const [hideOutline, setHideOutline] = useState(false);
+  const [modules, setModules] = useState(false);
+  const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [revision, setRevision] = useState(initialRevision);
   const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
@@ -218,8 +220,13 @@ export default function Study({
   const rows = topicRows(tracker);
   const flagged = rows.filter(({ topic }) => topic.revise);
   const { done, total, percent } = progress(tracker);
+  const completedModules = sections.filter(
+    ({ section }) =>
+      section.topics.length > 0 && section.topics.every((topic) => topic.done),
+  ).length;
+  const priority = rows.filter(({ topic }) => topic.starred);
   const needle = query.trim().toLocaleLowerCase();
-  const crossSection = revision || !!needle || filter !== "all";
+  const crossSection = modules || revision || !!needle || filter !== "all";
   const displayed = rows.filter(({ topic, section: owner, phase }) => {
     if (revision && !topic.revise) return false;
     if (!crossSection && owner.id !== section?.id) return false;
@@ -261,6 +268,7 @@ export default function Study({
     setQuery("");
   }
   function selectSection(id: string) {
+    setModules(false);
     setRevision(false);
     resetFilters();
     write((draft) => {
@@ -360,6 +368,109 @@ export default function Study({
       if (index >= 0) target.topics.push(source.topics.splice(index, 1)[0]);
     });
   }
+  const renderTopic = ({ topic, section: owner, phase }: TopicRow) => (
+    <article
+      className={"st-topic " + (topic.done ? "st-complete" : "")}
+      key={topic.id}
+    >
+      <div className="st-topic-line">
+        <label className="st-check">
+          <input
+            type="checkbox"
+            checked={topic.done}
+            aria-label={"Complete " + topic.title}
+            onChange={(e) =>
+              setTopic(topic.id, owner.id, {
+                done: e.target.checked,
+              })
+            }
+          />
+          <span>
+            <Check size={15} />
+          </span>
+        </label>
+        <div className="st-topic-name">
+          {crossSection && !modules && (
+            <small>
+              {phase.title} / {owner.title}
+            </small>
+          )}
+          <span>
+            {topic.number && <b>{topic.number} </b>}
+            {topic.title}
+          </span>
+        </div>
+        <div className="st-topic-tools">
+          <ToolButton
+            label={"Priority star for " + topic.title}
+            pressed={topic.starred}
+            className={topic.starred ? "st-starred" : ""}
+            onClick={() =>
+              setTopic(topic.id, owner.id, {
+                starred: !topic.starred,
+              })
+            }
+          >
+            <Star size={17} fill={topic.starred ? "currentColor" : "none"} />
+          </ToolButton>
+          <ToolButton
+            label={"Revise again: " + topic.title}
+            pressed={topic.revise}
+            className={topic.revise ? "st-flagged" : ""}
+            onClick={() =>
+              setTopic(topic.id, owner.id, {
+                revise: !topic.revise,
+              })
+            }
+          >
+            <RotateCw size={17} />
+          </ToolButton>
+          <button
+            className={
+              "st-icon " +
+              (topic.notes || openNotes.has(topic.id) ? "st-has-note" : "")
+            }
+            aria-label={"Notes for " + topic.title}
+            aria-expanded={openNotes.has(topic.id)}
+            title={"Notes for " + topic.title}
+            onClick={() => setOpenNotes((old) => toggleSet(old, topic.id))}
+          >
+            <NotebookPen size={17} />
+          </button>
+        </div>
+      </div>
+      {openNotes.has(topic.id) && (
+        <label className="st-note">
+          Personal notes
+          <textarea
+            aria-label={"Personal notes for " + topic.title}
+            rows={3}
+            placeholder="Write a reminder, example, or question…"
+            value={topic.notes}
+            onChange={(e) =>
+              setTopic(topic.id, owner.id, {
+                notes: e.target.value,
+              })
+            }
+          />
+        </label>
+      )}
+    </article>
+  );
+  const grouped = new Map<string, TopicRow[]>();
+  if (modules)
+    for (const row of displayed) {
+      const group = grouped.get(row.section.id);
+      if (group) group.push(row);
+      else grouped.set(row.section.id, [row]);
+    }
+  const visibleModules = modules
+    ? sections.filter(
+        ({ section }) =>
+          grouped.has(section.id) ||
+          (!needle && filter === "all" && !section.topics.length),
+      )
+    : [];
   const addButton = (
     <button className="st-btn st-primary" onClick={addTopic}>
       <Plus size={16} /> Add topic
@@ -389,24 +500,6 @@ export default function Study({
           ) : (
             <h1>{tracker.title}</h1>
           )}
-          <div className="st-progress-line">
-            <div
-              className="st-track"
-              role="progressbar"
-              aria-label="Overall tracker progress"
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={percent}
-            >
-              <i style={{ width: percent + "%" }} />
-            </div>
-            <span>
-              <b>
-                {done}/{total}
-              </b>{" "}
-              complete · {percent}%
-            </span>
-          </div>
         </div>
         <div className="st-actions">
           <button className="st-btn" onClick={onShare}>
@@ -416,6 +509,7 @@ export default function Study({
             className={"st-btn " + (edit ? "st-primary" : "")}
             onClick={() => {
               setEdit(!edit);
+              setModules(false);
               setHideOutline(false);
               setMobileOutline(false);
               resetFilters();
@@ -427,6 +521,55 @@ export default function Study({
           </button>
         </div>
       </header>
+      <section className="st-summary" aria-label="Tracker progress">
+        <dl>
+          <div>
+            <dt>
+              <CircleCheck size={15} />
+              Overall progress
+            </dt>
+            <dd>{percent}%</dd>
+          </div>
+          <div>
+            <dt>
+              <CheckCheck size={15} />
+              Topics completed
+            </dt>
+            <dd>
+              {done}/{total}
+            </dd>
+          </div>
+          <div>
+            <dt>
+              <Layers size={15} />
+              Modules completed
+            </dt>
+            <dd>
+              {completedModules}/{sections.length}
+            </dd>
+          </div>
+          <div>
+            <dt>
+              <Star size={15} />
+              Priority topics
+            </dt>
+            <dd>
+              {priority.filter(({ topic }) => topic.done).length}/
+              {priority.length}
+            </dd>
+          </div>
+        </dl>
+        <div
+          className="st-track"
+          role="progressbar"
+          aria-label="Overall tracker progress"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={percent}
+        >
+          <i style={{ width: percent + "%" }} />
+        </div>
+      </section>
       <div
         className={
           "st-layout " + (hideOutline && !edit ? "st-outline-hidden" : "")
@@ -641,18 +784,31 @@ export default function Study({
             <>
               <div className="st-view-tabs" aria-label="Study views">
                 <button
-                  className={!revision ? "is-current" : ""}
+                  className={!revision && !modules ? "is-current" : ""}
                   onClick={() => {
+                    setModules(false);
                     setRevision(false);
                     resetFilters();
                   }}
-                  aria-pressed={!revision}
+                  aria-pressed={!revision && !modules}
                 >
                   <BookOpen size={16} /> Study
                 </button>
                 <button
+                  className={modules ? "is-current" : ""}
+                  aria-pressed={modules}
+                  onClick={() => {
+                    setModules(true);
+                    setRevision(false);
+                    resetFilters();
+                  }}
+                >
+                  <Layers size={15} /> Modules
+                </button>
+                <button
                   className={revision ? "is-current" : ""}
                   onClick={() => {
+                    setModules(false);
                     setRevision(true);
                     resetFilters();
                   }}
@@ -672,263 +828,256 @@ export default function Study({
                     onChange={(e) => setQuery(e.target.value)}
                   />
                 </div>
-                <label className="st-filter">
-                  <ListFilter size={16} />
-                  <select
-                    aria-label="Filter topics"
-                    value={filter}
-                    onChange={(e) => setFilter(e.target.value as Filter)}
-                  >
-                    <option value="all">All topics</option>
-                    <option value="incomplete">Incomplete</option>
-                    <option value="starred">Starred</option>
-                    <option value="revise">Revise again</option>
-                  </select>
-                </label>
+                {!modules && (
+                  <label className="st-filter">
+                    <ListFilter size={16} />
+                    <select
+                      aria-label="Filter topics"
+                      value={filter}
+                      onChange={(e) => setFilter(e.target.value as Filter)}
+                    >
+                      <option value="all">All topics</option>
+                      <option value="incomplete">Incomplete</option>
+                      <option value="starred">Starred</option>
+                      <option value="revise">Revise again</option>
+                    </select>
+                  </label>
+                )}
               </div>
             </>
           )}
-          <section
-            className="st-sheet"
-            aria-label={edit ? "Edit section topics" : "Topic list"}
-          >
-            <header className="st-sheet-head">
-              <div>
-                {(!crossSection || edit) && selected && (
-                  <div className="st-phase-context">
-                    <FolderOpen size={14} /> {selected.phase.title}
-                  </div>
-                )}
-                <h2>
-                  {edit
-                    ? (section?.title ?? "Topics")
-                    : revision
-                      ? "Revision list"
-                      : crossSection
-                        ? "Matching topics"
-                        : (section?.title ?? "Topics")}
-                </h2>
+          {modules && (
+            <section
+              className="st-modules st-sheet"
+              aria-label="Module browser"
+            >
+              <div className="st-module-tools">
+                <div className="st-module-filters" aria-label="Module filters">
+                  {(
+                    [
+                      ["all", "All topics"],
+                      ["starred", "Priority"],
+                      ["incomplete", "Pending"],
+                    ] as const
+                  ).map(([value, label]) => (
+                    <button
+                      key={value}
+                      aria-pressed={filter === value}
+                      onClick={() => setFilter(value)}
+                    >
+                      {label}
+                      {value === "starred" && <Star size={13} />}
+                    </button>
+                  ))}
+                </div>
+                <div className="st-module-toggle">
+                  <button
+                    onClick={() =>
+                      setExpanded(
+                        new Set(
+                          visibleModules.map(({ section }) => section.id),
+                        ),
+                      )
+                    }
+                  >
+                    Expand all
+                  </button>
+                  <button onClick={() => setExpanded(new Set())}>
+                    Collapse all
+                  </button>
+                </div>
               </div>
-              {edit ? (
-                addButton
-              ) : (
-                <span className="st-count">
-                  {displayed.length}{" "}
-                  {displayed.length === 1 ? "topic" : "topics"}
-                </span>
+              {visibleModules.map(({ section, phase }) => (
+                <div className="st-module" key={section.id}>
+                  <button
+                    className="st-module-heading"
+                    aria-expanded={expanded.has(section.id)}
+                    onClick={() =>
+                      setExpanded((old) => toggleSet(old, section.id))
+                    }
+                  >
+                    {expanded.has(section.id) ? (
+                      <ChevronDown size={17} />
+                    ) : (
+                      <ChevronRight size={17} />
+                    )}
+                    <span>
+                      <small>{phase.title}</small>
+                      <strong>{section.title}</strong>
+                    </span>
+                    <span className="st-count">
+                      {section.topics.filter((t) => t.done).length}/
+                      {section.topics.length} complete
+                    </span>
+                  </button>
+                  {expanded.has(section.id) &&
+                    (grouped.get(section.id)?.map(renderTopic) ?? (
+                      <p className="st-module-empty">
+                        No topics in this module yet.
+                      </p>
+                    ))}
+                </div>
+              ))}
+              {!visibleModules.length && (
+                <p className="st-module-empty">
+                  {sections.length
+                    ? "No modules match this filter or search."
+                    : "Add a section in Edit tracker to create your first module."}
+                </p>
               )}
-            </header>
-            {edit ? (
-              section?.topics.length ? (
-                section.topics.map((topic, ti) => (
-                  <div className="st-topic-edit" key={topic.id}>
-                    <div className="st-name-fields">
-                      <label>
-                        Number
-                        <input
-                          aria-label={"Topic number for " + topic.title}
-                          value={topic.number}
-                          onChange={(e) =>
-                            setTopic(topic.id, section.id, {
-                              number: e.target.value,
-                            })
-                          }
-                        />
-                      </label>
-                      <label>
-                        Topic name
-                        <input
-                          aria-label={"Topic " + (ti + 1) + " name"}
-                          data-edit-id={topic.id}
-                          value={topic.title}
-                          onChange={(e) =>
-                            setTopic(topic.id, section.id, {
-                              title: e.target.value,
-                            })
-                          }
-                        />
-                      </label>
+            </section>
+          )}
+          {!modules && (
+            <section
+              className="st-sheet"
+              aria-label={edit ? "Edit section topics" : "Topic list"}
+            >
+              <header className="st-sheet-head">
+                <div>
+                  {(!crossSection || edit) && selected && (
+                    <div className="st-phase-context">
+                      <FolderOpen size={14} /> {selected.phase.title}
                     </div>
-                    <div className="st-topic-edit-tools">
-                      <label>
-                        Move to{" "}
-                        <select
-                          aria-label={"Move " + topic.title + " to section"}
-                          value={section.id}
-                          onChange={(e) =>
-                            moveTo(topic, section, e.target.value)
-                          }
-                        >
-                          {sections.map((item) => (
-                            <option
-                              value={item.section.id}
-                              key={item.section.id}
-                            >
-                              {item.phase.title} / {item.section.title}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                      <div className="st-edit-actions">
-                        <Order
-                          title={topic.title}
-                          index={ti}
-                          length={section.topics.length}
-                          reorder={(n) =>
-                            write((d) =>
-                              move(getSection(d, section.id)!.topics, ti, n),
-                            )
-                          }
-                        />
-                        <ToolButton
-                          label={"Delete topic " + topic.title}
-                          onClick={() =>
-                            setRemoval({
-                              kind: "topic",
-                              id: topic.id,
-                              title: topic.title,
-                              topics: [topic],
-                            })
-                          }
-                        >
-                          <Trash2 size={15} />
-                        </ToolButton>
+                  )}
+                  <h2>
+                    {edit
+                      ? (section?.title ?? "Topics")
+                      : revision
+                        ? "Revision list"
+                        : crossSection
+                          ? "Matching topics"
+                          : (section?.title ?? "Topics")}
+                  </h2>
+                </div>
+                {edit ? (
+                  addButton
+                ) : (
+                  <span className="st-count">
+                    {displayed.length}{" "}
+                    {displayed.length === 1 ? "topic" : "topics"}
+                  </span>
+                )}
+              </header>
+              {edit ? (
+                section?.topics.length ? (
+                  section.topics.map((topic, ti) => (
+                    <div className="st-topic-edit" key={topic.id}>
+                      <div className="st-name-fields">
+                        <label>
+                          Number
+                          <input
+                            aria-label={"Topic number for " + topic.title}
+                            value={topic.number}
+                            onChange={(e) =>
+                              setTopic(topic.id, section.id, {
+                                number: e.target.value,
+                              })
+                            }
+                          />
+                        </label>
+                        <label>
+                          Topic name
+                          <input
+                            aria-label={"Topic " + (ti + 1) + " name"}
+                            data-edit-id={topic.id}
+                            value={topic.title}
+                            onChange={(e) =>
+                              setTopic(topic.id, section.id, {
+                                title: e.target.value,
+                              })
+                            }
+                          />
+                        </label>
+                      </div>
+                      <div className="st-topic-edit-tools">
+                        <label>
+                          Move to{" "}
+                          <select
+                            aria-label={"Move " + topic.title + " to section"}
+                            value={section.id}
+                            onChange={(e) =>
+                              moveTo(topic, section, e.target.value)
+                            }
+                          >
+                            {sections.map((item) => (
+                              <option
+                                value={item.section.id}
+                                key={item.section.id}
+                              >
+                                {item.phase.title} / {item.section.title}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                        <div className="st-edit-actions">
+                          <Order
+                            title={topic.title}
+                            index={ti}
+                            length={section.topics.length}
+                            reorder={(n) =>
+                              write((d) =>
+                                move(getSection(d, section.id)!.topics, ti, n),
+                              )
+                            }
+                          />
+                          <ToolButton
+                            label={"Delete topic " + topic.title}
+                            onClick={() =>
+                              setRemoval({
+                                kind: "topic",
+                                id: topic.id,
+                                title: topic.title,
+                                topics: [topic],
+                              })
+                            }
+                          >
+                            <Trash2 size={15} />
+                          </ToolButton>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                ))
-              ) : (
-                <Empty icon={<List />} title="Add your first topic">
-                  Use Add topic to start this section.
-                </Empty>
-              )
-            ) : displayed.length ? (
-              displayed.map(({ topic, section: owner, phase }) => (
-                <article
-                  className={"st-topic " + (topic.done ? "st-complete" : "")}
-                  key={topic.id}
+                  ))
+                ) : (
+                  <Empty icon={<List />} title="Add your first topic">
+                    Use Add topic to start this section.
+                  </Empty>
+                )
+              ) : displayed.length ? (
+                displayed.map(renderTopic)
+              ) : revision && !flagged.length ? (
+                <Empty
+                  icon={<CheckCheck />}
+                  title="Your revision list is clear"
                 >
-                  <div className="st-topic-line">
-                    <label className="st-check">
-                      <input
-                        type="checkbox"
-                        checked={topic.done}
-                        aria-label={"Complete " + topic.title}
-                        onChange={(e) =>
-                          setTopic(topic.id, owner.id, {
-                            done: e.target.checked,
-                          })
-                        }
-                      />
-                      <span>
-                        <Check size={15} />
-                      </span>
-                    </label>
-                    <div className="st-topic-name">
-                      {crossSection && (
-                        <small>
-                          {phase.title} / {owner.title}
-                        </small>
-                      )}
-                      <span>
-                        {topic.number && <b>{topic.number} </b>}
-                        {topic.title}
-                      </span>
-                    </div>
-                    <div className="st-topic-tools">
-                      <ToolButton
-                        label={"Priority star for " + topic.title}
-                        pressed={topic.starred}
-                        className={topic.starred ? "st-starred" : ""}
-                        onClick={() =>
-                          setTopic(topic.id, owner.id, {
-                            starred: !topic.starred,
-                          })
-                        }
-                      >
-                        <Star
-                          size={17}
-                          fill={topic.starred ? "currentColor" : "none"}
-                        />
-                      </ToolButton>
-                      <ToolButton
-                        label={"Revise again: " + topic.title}
-                        pressed={topic.revise}
-                        className={topic.revise ? "st-flagged" : ""}
-                        onClick={() =>
-                          setTopic(topic.id, owner.id, {
-                            revise: !topic.revise,
-                          })
-                        }
-                      >
-                        <RotateCw size={17} />
-                      </ToolButton>
-                      <button
-                        className={
-                          "st-icon " +
-                          (topic.notes || openNotes.has(topic.id)
-                            ? "st-has-note"
-                            : "")
-                        }
-                        aria-label={"Notes for " + topic.title}
-                        aria-expanded={openNotes.has(topic.id)}
-                        title={"Notes for " + topic.title}
-                        onClick={() =>
-                          setOpenNotes((old) => toggleSet(old, topic.id))
-                        }
-                      >
-                        <NotebookPen size={17} />
-                      </button>
-                    </div>
-                  </div>
-                  {openNotes.has(topic.id) && (
-                    <label className="st-note">
-                      Personal notes
-                      <textarea
-                        aria-label={"Personal notes for " + topic.title}
-                        rows={3}
-                        placeholder="Write a reminder, example, or question…"
-                        value={topic.notes}
-                        onChange={(e) =>
-                          setTopic(topic.id, owner.id, {
-                            notes: e.target.value,
-                          })
-                        }
-                      />
-                    </label>
-                  )}
-                </article>
-              ))
-            ) : revision && !flagged.length ? (
-              <Empty icon={<CheckCheck />} title="Your revision list is clear">
-                Use the circular arrow beside a topic to revisit it here.
-              </Empty>
-            ) : crossSection ? (
-              <Empty
-                icon={<Search />}
-                title="No matching topics"
-                action={
-                  <button className="st-btn" onClick={resetFilters}>
-                    <X size={14} /> Clear search and filters
-                  </button>
-                }
-              >
-                Try a different search or filter.
-              </Empty>
-            ) : (
-              <Empty
-                icon={<CircleCheck />}
-                title={
-                  total
-                    ? "This section is empty"
-                    : "Start with your first topic"
-                }
-                action={addButton}
-              >
-                Add a topic you want to study.
-              </Empty>
-            )}
-          </section>
+                  Use the circular arrow beside a topic to revisit it here.
+                </Empty>
+              ) : crossSection ? (
+                <Empty
+                  icon={<Search />}
+                  title="No matching topics"
+                  action={
+                    <button className="st-btn" onClick={resetFilters}>
+                      <X size={14} /> Clear search and filters
+                    </button>
+                  }
+                >
+                  Try a different search or filter.
+                </Empty>
+              ) : (
+                <Empty
+                  icon={<CircleCheck />}
+                  title={
+                    total
+                      ? "This section is empty"
+                      : "Start with your first topic"
+                  }
+                  action={addButton}
+                >
+                  Add a topic you want to study.
+                </Empty>
+              )}
+            </section>
+          )}
         </div>
       </div>
       {removal && (

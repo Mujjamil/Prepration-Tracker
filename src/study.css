@@ -716,3 +716,126 @@
     min-width: 145px;
   }
 }
+.st-summary {
+  background: white;
+  border: 1px solid var(--st-line);
+  border-radius: 12px;
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+.st-summary dl {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+}
+.st-summary dl > div {
+  padding: 12px 18px;
+}
+.st-summary dl > div + div {
+  border-left: 1px solid var(--st-line);
+}
+.st-summary dt {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--st-muted);
+  font-size: 0.82rem;
+}
+.st-summary dt svg {
+  flex-shrink: 0;
+  color: var(--st-blue);
+}
+.st-summary dd {
+  margin: 3px 0 0;
+  font-size: 1.38rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.st-summary .st-track {
+  height: 5px;
+  width: 100%;
+  border-radius: 0;
+}
+.st-module-tools,
+.st-module-filters,
+.st-module-toggle,
+.st-module-heading {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.st-module-tools {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 12px;
+}
+.st-module-tools button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 6px;
+  padding: 7px;
+  font-size: 0.83rem;
+}
+.st-module-filters button[aria-pressed="true"] {
+  color: var(--st-blue);
+  background: var(--st-tint);
+  font-weight: 650;
+}
+.st-module-toggle button {
+  color: var(--st-blue);
+}
+.st-module {
+  border-top: 1px solid var(--st-line);
+}
+.st-module-heading {
+  width: 100%;
+  padding: 12px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.st-module-heading:hover {
+  background: #f7f6fc;
+}
+.st-module-heading svg {
+  flex-shrink: 0;
+}
+.st-module-heading small,
+.st-module-heading strong {
+  display: block;
+}
+.st-module-heading small,
+.st-module-empty {
+  font-size: 0.82rem;
+  color: var(--st-muted);
+}
+.st-module-heading .st-count {
+  margin-left: auto;
+}
+.st-module-empty {
+  padding: 16px;
+}
+@media (max-width: 740px) {
+  .st-summary dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .st-summary dl > div {
+    padding: 9px 12px;
+  }
+  .st-summary dl > div:nth-child(3) {
+    border-left: none;
+  }
+  .st-summary dl > div:nth-child(n + 3) {
+    border-top: 1px solid var(--st-line);
+  }
+  .st-summary dt {
+    font-size: 0.77rem;
+  }
+  .st-module-tools button {
+    min-height: 42px;
+  }
+  .st-view-tabs {
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+}
