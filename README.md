@@ -140,3 +140,9 @@ With Google Chrome installed, run `npm run test:e2e`. If Chrome is missing, inst
 | A recipient cannot open the link | Generate it from your deployed HTTPS site. A loopback address points to the recipient’s own computer. If the owner revoked the link, generate a new one. |
 | A save fails during study | Keep the tab open and use **Retry** after restoring connectivity. If the app reports a conflicting edit from another session, copy your unsaved text before reloading the latest version. |
 # Prepration-Tracker
+
+## Dashboard artwork
+
+The frosted workspace uses a locally bundled [reading pavilion panorama](public/reading-pavilion.webp). It was generated with the built-in ImageGen tool using this prompt.
+
+> Wide panoramic architectural photograph for a study dashboard. A quiet curved-glass reading pavilion on the right beside an alpine lake at blue hour, warmly lit bookshelves, soft peach horizon and pale blue mountains stretching into open space at left. No people, lettering or interface.

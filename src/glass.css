@@ -1,0 +1,307 @@
+:root {
+  --ink: #20263b;
+  --muted: #4f586c;
+  --line: rgba(77, 85, 119, 0.15);
+  --accent: #494080;
+  --glass: linear-gradient(
+    120deg,
+    rgba(255, 255, 255, 0.86),
+    rgba(240, 246, 255, 0.7)
+  );
+  --glass-edge: 1px solid rgba(255, 255, 255, 0.88);
+  --glass-shadow: inset 0 1px 0 #fff9, 0 6px 22px rgba(47, 64, 98, 0.075);
+  color: var(--ink);
+  background: #e2e8f1;
+}
+
+body {
+  isolation: isolate;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      115deg,
+      rgba(222, 237, 251, 0.77),
+      rgba(235, 240, 249, 0.89) 46%,
+      rgba(248, 228, 221, 0.78)
+    ),
+    url("/reading-pavilion.webp") center / cover;
+}
+
+.rail,
+.topbar,
+.tracker-card,
+.panel,
+.empty,
+.create-tools > button,
+.st-summary,
+.st-sheet,
+.st-rail,
+.imp-source,
+.imp-preview,
+.modal,
+.st-dialog {
+  background: var(--glass);
+  border: var(--glass-edge);
+  border-radius: 22px;
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: blur(18px) saturate(1.14);
+  backdrop-filter: blur(18px) saturate(1.14);
+}
+.rail {
+  border-radius: 25px;
+}
+.topbar {
+  height: 56px;
+  padding-inline: 22px;
+}
+.workspace {
+  padding: 30px 2px 44px;
+}
+.main-shell {
+  max-width: 1700px;
+  margin-inline: auto;
+}
+@media (min-width: 851px) {
+  .app-frame {
+    gap: clamp(15px, 1.8vw, 32px);
+    padding: 16px clamp(16px, 2vw, 36px) 0 16px;
+  }
+  .rail {
+    top: 16px;
+    height: calc(100dvh - 32px);
+    overflow-y: auto;
+  }
+  .rail .brand,
+  .rail .profile {
+    flex-shrink: 0;
+  }
+}
+.brand {
+  height: 66px;
+}
+.nav-link {
+  border-radius: 14px;
+}
+.nav-link.selected {
+  background: linear-gradient(110deg, #ffffffed, #dce3f5b3);
+  box-shadow:
+    inset 0 0 0 1px #fffc,
+    0 2px 7px #36476816;
+  color: #3c376c;
+}
+.rail-label,
+.crumb,
+.top-date,
+.meta,
+.progress-label,
+.save-status {
+  color: var(--muted);
+}
+.profile .avatar,
+.collection-head h2 span {
+  background: #ffffffac;
+}
+.primary,
+.st-btn.st-primary,
+.imp-create {
+  background: linear-gradient(135deg, #51457c, #302e56);
+  border: 1px solid #ffffff50;
+  border-radius: 100px;
+  box-shadow:
+    inset 0 1px 0 #ffffff45,
+    0 4px 12px #2f2d5b26;
+  color: white;
+}
+.secondary,
+.browse,
+.st-btn,
+.card-action,
+.imp-file {
+  background: #ffffffb5;
+  border: 1px solid #ffffffec;
+  box-shadow: 0 1px 3px #2c375318;
+  border-radius: 100px;
+}
+.overview {
+  display: flex;
+  align-items: flex-end;
+  min-height: clamp(220px, 17vw, 280px);
+  padding: 18px;
+  overflow: hidden;
+  border: 2px solid #ffffffde;
+  border-radius: 28px;
+  background: #aac2d6 url("/reading-pavilion.webp") center 55% / cover;
+  box-shadow: var(--glass-shadow);
+  color: var(--ink);
+}
+.overview-content {
+  width: max-content;
+  max-width: 100%;
+  padding: 17px 22px;
+  border-radius: 20px;
+  background: linear-gradient(130deg, #f9fcffd9, #e6eef8ac);
+  border: var(--glass-edge);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: blur(15px);
+  backdrop-filter: blur(15px);
+}
+.overview h2 {
+  margin: 7px 0 17px;
+}
+.overview-kicker,
+.metric span {
+  color: #3e485f;
+}
+.overview-kicker span {
+  background: #696195;
+}
+.metric {
+  border-color: #6d779e45;
+}
+.metric strong {
+  font-family: inherit;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.tracker-card {
+  padding: 6px;
+}
+.tracker-card .cover {
+  border-radius: 17px;
+}
+.discipline,
+.data .discipline {
+  background: #fffc;
+  border-color: #fffc;
+  border-radius: 100px;
+  box-shadow: 0 2px 8px #29345113;
+}
+.card-action {
+  color: #35314f;
+}
+.bar,
+.st-summary .st-track {
+  background: #c8d1e2;
+}
+.bar i,
+.st-summary .st-track i {
+  background: linear-gradient(90deg, #534780, #8876aa);
+}
+.study-page,
+.st-dialog {
+  --st-ink: #20263b;
+  --st-muted: #4e596d;
+  --st-line: var(--line);
+  --st-blue: #483e78;
+  --st-tint: #e9e7f3;
+}
+.st-summary {
+  background: linear-gradient(105deg, #ffffffeb, #e0eff9db 48%, #f9e6dcd6);
+}
+.st-summary dt {
+  color: #465269;
+}
+.st-summary dd {
+  color: #22273e;
+}
+.st-summary dl > div {
+  padding-block: 15px;
+}
+.st-summary .st-track {
+  height: 5px;
+}
+.st-search,
+.st-filter,
+.st-mobile-picker select,
+.st-note textarea {
+  background: #fbfdffed;
+  border-color: #a8b4cb;
+  border-radius: 12px;
+}
+.st-rail,
+.st-sheet,
+.imp-source,
+.imp-preview {
+  background-color: #ffffff50;
+}
+.st-view-tabs {
+  border-bottom-color: #7886a84f;
+}
+.st-view-tabs button {
+  color: #455066;
+}
+.st-section-link.is-chosen,
+.st-module-filters button[aria-pressed="true"] {
+  background: #e3e5f6;
+  color: #393468;
+}
+.modal::backdrop,
+.st-dialog::backdrop {
+  background: #24324a66;
+  backdrop-filter: blur(4px);
+}
+@media (max-width: 850px) {
+  .main-shell {
+    padding: 10px;
+  }
+  .rail {
+    border-radius: 0 22px 22px 0;
+    background: linear-gradient(120deg, #fafcfffa, #eef2faef);
+  }
+  .topbar {
+    height: 50px;
+    padding-inline: 12px;
+  }
+  .workspace {
+    padding: 22px 4px 36px;
+  }
+}
+@media (max-width: 620px) {
+  .overview {
+    min-height: 220px;
+    padding: 9px;
+    background-position: 70% center;
+  }
+  .overview-content {
+    width: 100%;
+    padding: 12px 14px;
+  }
+  .overview h2 {
+    font-size: 23px;
+    margin: 4px 0 10px;
+  }
+  .metric {
+    padding-inline: 12px;
+  }
+  .metric:first-child {
+    padding-left: 0;
+  }
+  .metric:last-child {
+    padding-right: 0;
+  }
+  .st-summary dl > div {
+    padding: 9px 10px;
+  }
+  .st-rail,
+  .st-sheet,
+  .imp-source,
+  .imp-preview {
+    border-radius: 16px;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass: #f7f9fd;
+  }
+  .overview-content,
+  .rail,
+  .st-summary {
+    background: #f7f9fd;
+  }
+}

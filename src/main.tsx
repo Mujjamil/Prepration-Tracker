@@ -44,6 +44,7 @@ import Auth from "./Auth";
 import Study from "./Study";
 import Import from "./Import";
 import "./style.css";
+import "./glass.css";
 
 const builtins = [template("java"), template("data")];
 const message = (e: unknown) =>
@@ -269,6 +270,9 @@ function App() {
     go(p);
     setDrawer(false);
   }
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [page]);
   const newDraft = useMemo(() => blank(), [page]);
   function newTemplate(t: Tracker) {
     dialog("create", structuredClone({ ...t, id: uid() }));
@@ -305,7 +309,7 @@ function App() {
       >
         <a href="/#home" className="brand">
           <img src="/mark.svg" alt="" />
-          <span>Prepration Tracker</span>
+          <span>Prepration <em>Tracker</em></span>
         </a>
         <div className="rail-group">
           <div className="rail-label">Workspace</div>
@@ -589,7 +593,7 @@ function App() {
                     <span className="tiny-mark" />
                     Study workspace
                   </div>
-                  <h1>My Trackers</h1>
+                  <h1 className="dashboard-title">My Trackers</h1>
                   <p>Pick up where you left off, or start something new.</p>
                 </div>
                 <button className="primary" onClick={() => go("create")}>
@@ -626,10 +630,6 @@ function App() {
                     })}
                   </div>
                 </div>
-                <div className="art-grid" />
-                <img className="orbit" src="/orbit.png" alt="" />
-                <i className="reg reg1">+</i>
-                <i className="reg reg2">+</i>
               </section>
               <section className="collection">
                 <div className="collection-head">

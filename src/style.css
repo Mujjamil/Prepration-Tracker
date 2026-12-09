@@ -81,16 +81,24 @@ button svg {
   align-items: center;
   gap: 10px;
   padding: 0 20px;
-  font-size: 18px;
-  font-weight: 750;
-  letter-spacing: -1px;
-  color: #252431;
+  font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.65px;
+  white-space: nowrap;
+  color: #38314b;
   text-decoration: none;
   border-bottom: 1px solid var(--line);
 }
+.brand em {
+  color: #635778;
+  font-style: italic;
+}
 .brand img {
-  width: 32px;
-  height: 32px;
+  flex: none;
+  width: 34px;
+  height: 34px;
 }
 .rail-group {
   padding: 32px 15px 0;
@@ -259,6 +267,11 @@ h1 {
   font-weight: 650;
   line-height: 1.13;
 }
+.dashboard-title {
+  font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.025em;
+}
 .page-head p,
 .panel > p,
 .empty p,
@@ -379,39 +392,6 @@ h1 {
   gap: 6px;
   font-size: 12px;
   color: #dfdbe9;
-}
-.orbit {
-  position: absolute;
-  object-fit: contain;
-  height: 135%;
-  width: 43%;
-  right: 1%;
-  top: -17%;
-  transform: rotate(-4deg);
-  z-index: 1;
-}
-.art-grid {
-  position: absolute;
-  inset: -40% -4% -40% 47%;
-  transform: skewY(-16deg);
-  background-image:
-    linear-gradient(#cfbaff19 1px, transparent 1px),
-    linear-gradient(90deg, #cfbaff19 1px, transparent 1px);
-  background-size: 31px 31px;
-  mask-image: linear-gradient(90deg, transparent, #000 35%);
-}
-.reg {
-  position: absolute;
-  font: 16px monospace;
-  color: #c4b7e4;
-}
-.reg1 {
-  top: 14%;
-  right: 32%;
-}
-.reg2 {
-  right: 4%;
-  bottom: 15%;
 }
 .collection {
   margin-top: 30px;
@@ -723,7 +703,7 @@ h1 {
     width: 209px;
   }
   .brand {
-    font-size: 16px;
+    font-size: 20px;
     padding: 0 14px;
   }
   .workspace {
@@ -824,12 +804,6 @@ h1 {
     font-size: 26px;
     margin-bottom: 22px;
   }
-  .orbit {
-    height: 100%;
-    width: 43%;
-    top: -18%;
-    right: -6%;
-  }
   .metric {
     padding: 0 14px;
   }
@@ -879,9 +853,6 @@ h1 {
   .revision-item {
     align-items: flex-start;
     flex-direction: column;
-  }
-  .reg1 {
-    display: none;
   }
 }
 .cover {
