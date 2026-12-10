@@ -1,5 +1,6 @@
 {
   "rewrites": [
+    { "source": "/reset-password", "destination": "/index.html" },
     { "source": "/share/:token", "destination": "/index.html" }
   ]
 }

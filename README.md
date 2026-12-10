@@ -48,6 +48,10 @@ For local study, Vite is the only server you start. For accounts, the browser co
 5. Run `cp .env.example .env.local`. From the project's **Connect** dialog, copy the Project URL into `VITE_SUPABASE_URL` and the publishable key into `VITE_SUPABASE_PUBLISHABLE_KEY`. Use only the public browser key. Keep the service-role and secret keys outside the frontend.
 6. Restart the Vite command above. Choose **Create an account**, confirm your email, and sign in. Create your first private tracker on **My Trackers**. Local demo data and account data have separate storage.
 
+### Password reset emails
+
+In Supabase **Authentication → URL Configuration → Redirect URLs**, add the exact reset URL for each site you use, such as `http://127.0.0.1:5173/reset-password` locally and `https://your-project.vercel.app/reset-password` in production. Keep the reset email template linked to `{{ .ConfirmationURL }}`. From the sign-in screen choose **Forgot password?**, enter your tracker account email, then open the newest reset link, enter your new password twice, and save.
+
 ## Use the tracker
 
 Use the appearance selector in the top bar to choose **Light**, **Dark**, or **System**. System follows your device automatically. Your choice is saved in this browser.

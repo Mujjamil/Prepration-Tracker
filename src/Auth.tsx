@@ -1,11 +1,23 @@
 import { useState } from "react";
 import { cloud } from "./storage";
+import { RequestReset } from "./PasswordRecovery";
 export default function Auth() {
+  const [recovering, setRecovering] = useState(false);
   const [signup, setSignup] = useState(false),
     [email, setEmail] = useState(""),
     [password, setPassword] = useState(""),
     [msg, setMsg] = useState(""),
     [busy, setBusy] = useState(false);
+  if (recovering)
+    return (
+      <RequestReset
+        email={email}
+        back={() => {
+          setMsg("");
+          setRecovering(false);
+        }}
+      />
+    );
   return (
     <section className="auth panel">
       <h1>{signup ? "Create an account" : "Welcome back"}</h1>
@@ -63,6 +75,17 @@ export default function Auth() {
           {busy ? "Please wait…" : signup ? "Create account" : "Sign in"}
         </button>
       </form>
+      {!signup && (
+        <button
+          className="text-btn"
+          onClick={() => {
+            setPassword("");
+            setRecovering(true);
+          }}
+        >
+          Forgot password?
+        </button>
+      )}
       <button
         className="text-btn"
         onClick={() => {

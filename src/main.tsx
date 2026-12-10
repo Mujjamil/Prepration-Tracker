@@ -41,6 +41,7 @@ import {
 } from "./storage";
 import { Card, Modal } from "./Elements";
 import Auth from "./Auth";
+import { ChangePassword, recoveryPath } from "./PasswordRecovery";
 import Study from "./Study";
 import Import from "./Import";
 import "./style.css";
@@ -67,6 +68,11 @@ function App() {
     [loaded, setLoaded] = useState(false),
     [loadAttempt, setLoadAttempt] = useState(0),
     [error, setError] = useState("");
+  const [recovering, setRecovering] = useState(
+    () =>
+      location.pathname === recoveryPath ||
+      new URLSearchParams(location.hash.slice(1)).get("type") === "recovery",
+  );
   const [drawer, setDrawer] = useState(false),
     [query, setQuery] = useState(""),
     [find, setFind] = useState(false),
@@ -111,7 +117,11 @@ function App() {
       setFind(false);
     };
     window.addEventListener("hashchange", onHash);
-    const sub = cloud?.auth.onAuthStateChange((_event, s) => {
+    const sub = cloud?.auth.onAuthStateChange((event, s) => {
+      if (event === "PASSWORD_RECOVERY") {
+        history.replaceState(null, "", recoveryPath);
+        setRecovering(true);
+      }
       setUser(s?.user ?? null);
       setReady(true);
     });
@@ -122,7 +132,7 @@ function App() {
   }, []);
   useEffect(() => {
     let active = true;
-    if (!ready) return;
+    if (!ready || recovering) return;
     setLoaded(false);
     setError("");
     if (cloud && !user) {
@@ -148,7 +158,7 @@ function App() {
     return () => {
       active = false;
     };
-  }, [ready, user?.id, loadAttempt]);
+  }, [ready, user?.id, loadAttempt, recovering]);
   useEffect(() => {
     if (!shareToken) return;
     let active = true;
@@ -248,24 +258,26 @@ function App() {
     flagged = all.filter((t) => t.revise).length;
   const current = items.find((t) => t.id === page.split("/")[1]),
     isStudy = page.startsWith("study/") || page.startsWith("review/");
-  const nav = shareToken
-    ? "Shared template"
-    : isStudy
-      ? "Study session"
-      : page === "templates"
-        ? "Templates"
-        : page === "revision"
-          ? "Revision"
-          : page === "import"
-            ? "Import from TXT"
-            : page === "create"
-              ? "Create tracker"
-              : "My Trackers";
+  const nav = recovering
+    ? "Reset password"
+    : shareToken
+      ? "Shared template"
+      : isStudy
+        ? "Study session"
+        : page === "templates"
+          ? "Templates"
+          : page === "revision"
+            ? "Revision"
+            : page === "import"
+              ? "Import from TXT"
+              : page === "create"
+                ? "Create tracker"
+                : "My Trackers";
   const results = items.filter((t) =>
     t.title.toLowerCase().includes(query.toLowerCase()),
   );
   function navigate(p: string) {
-    if (shareToken) {
+    if (shareToken || recovering) {
       location.assign("/#" + p);
       return;
     }
@@ -403,7 +415,13 @@ function App() {
               )}
             </div>
           )}
-          {shareToken ? (
+          {recovering ? (
+            ready ? (
+              <ChangePassword email={user?.email} />
+            ) : (
+              <p>Checking reset link…</p>
+            )
+          ) : shareToken ? (
             <section className="panel share-preview">
               <div className="eyeline">
                 <Layers3 size={15} />
