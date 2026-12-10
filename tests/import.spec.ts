@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { buildBinary } from "plist";
+
 const title = "Data Analytics & Data Science Revision Tracker";
 const input = `${title}
 Phase 1 – Foundations
@@ -24,9 +26,9 @@ for (const keep of [false, true]) {
         .getByRole("button", { name: "Create tracker", exact: true })
         .first()
         .click();
-      await page.getByRole("button", { name: /Import from TXT/ }).click();
+      await page.getByRole("button", { name: /Import from file/ }).click();
       if (keep) {
-        await page.getByLabel("Upload TXT file").setInputFiles({
+        await page.getByLabel("Upload .txt or .textClipping file").setInputFiles({
           name: "analytics.txt",
           mimeType: "text/plain",
           buffer: Buffer.from(input),
@@ -50,7 +52,7 @@ for (const keep of [false, true]) {
         ).toBe(true);
       }
       const preview = page.getByRole("group", {
-        name: "Import from TXT",
+        name: "Import from file",
         exact: true,
       });
       if (!keep) {
@@ -143,3 +145,20 @@ for (const keep of [false, true]) {
     },
   );
 }
+
+test("creates a Java tracker from a macOS text clipping", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Create tracker", exact: true }).first().click();
+  await page.getByRole("button", { name: /Import from file/ }).click();
+  await page.getByLabel("Upload .txt or .textClipping file").setInputFiles({
+    name: "Java Full Stack.textClipping",
+    mimeType: "application/octet-stream",
+    buffer: Buffer.from(buildBinary({
+      "UTI-Data": { "public.utf8-plain-text": "Phase 1 – Java\n1. Strings\n1.1 String pool ★" },
+    })),
+  });
+  await expect(page.getByLabel("Tracker title", { exact: true })).toHaveValue("Java Full Stack");
+  await page.getByRole("group", { name: "Import from file", exact: true })
+    .getByRole("button", { name: "Create tracker", exact: true }).click();
+  await expect(page.getByRole("checkbox", { name: "Complete String pool" })).toBeVisible();
+});

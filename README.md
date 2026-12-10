@@ -65,7 +65,7 @@ Use the appearance selector in the top bar to choose **Light**, **Dark**, or **S
 
 ### Import a TXT tracker
 
-Choose **Create tracker → Import from TXT**, upload a plain-text file or paste text, and inspect the preview. For a quick check, paste this example exactly as shown.
+Choose **Create tracker → Import from file**, upload a .txt or macOS .textClipping file, or paste text, and inspect the preview. For a quick check, paste this example exactly as shown.
 
 ```text
 Data Analytics & Data Science Revision Tracker

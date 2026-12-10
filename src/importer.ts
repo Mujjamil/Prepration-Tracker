@@ -98,7 +98,7 @@ export function parseSource(text: string, filename = ""): ImportDraft {
     .filter((row) => row.clean || row.hasMarker);
   const draft: ImportDraft = {
     id: uid(),
-    title: filename.replace(/\.txt$/i, "").trim() || "Untitled tracker",
+    title: filename.replace(/\.(?:txt|textclipping)$/i, "").trim() || "Untitled tracker",
     lines: [],
   };
   const first = rows[0];

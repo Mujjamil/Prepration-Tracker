@@ -269,7 +269,7 @@ function App() {
           : page === "revision"
             ? "Revision"
             : page === "import"
-              ? "Import from TXT"
+              ? "Import from file"
               : page === "create"
                 ? "Create tracker"
                 : "My Trackers";
@@ -555,8 +555,8 @@ function App() {
                 <button onClick={() => go("import")}>
                   <FileText />
                   <span>
-                    <strong>Import from TXT</strong>
-                    <small>Upload a file or paste your study list.</small>
+                    <strong>Import from file</strong>
+                    <small>Upload .txt or .textClipping, or paste your study list.</small>
                   </span>
                   <ChevronRight />
                 </button>

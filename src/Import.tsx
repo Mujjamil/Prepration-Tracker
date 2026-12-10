@@ -50,13 +50,18 @@ export default function Import({
   async function openFile(file?: File) {
     if (!file) return;
     const current = ++version.current;
+    const clipping = /\.textclipping$/i.test(file.name);
     try {
-      const text = await file.text();
+      const text = clipping
+        ? (await import("./textClipping")).readTextClipping(new Uint8Array(await file.arrayBuffer()))
+        : await file.text();
       if (current === version.current) load(text, file.name);
     } catch {
       if (current === version.current)
         setError(
-          "This file could not be read. Try again or paste its text below.",
+          clipping
+            ? "Could not read the text in this clipping. Open it on your Mac, copy the text, and paste it below."
+            : "This file could not be read. Try again or paste its text below.",
         );
     }
   }
@@ -143,17 +148,17 @@ export default function Import({
     <fieldset
       className="imp-panel"
       disabled={busy}
-      aria-label="Import from TXT"
+      aria-label="Import from file"
     >
       <div className="imp-source">
         <div className="imp-source-head">
-          <h2>Import from TXT</h2>
+          <h2>Import from file</h2>
           <label className="imp-file">
-            Upload .txt
+            Upload .txt or .textClipping
             <input
               type="file"
-              accept=".txt,text/plain"
-              aria-label="Upload TXT file"
+              accept=".txt,.textClipping,text/plain"
+              aria-label="Upload .txt or .textClipping file"
               onChange={(e) => {
                 void openFile(e.target.files?.[0]);
                 e.target.value = "";
