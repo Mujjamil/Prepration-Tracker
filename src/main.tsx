@@ -1,3 +1,4 @@
+import PromptBuilder from "./PromptBuilder";
 import { createRoot } from "react-dom/client";
 import { useState, useEffect, useRef, useMemo } from "react";
 import type { User } from "@supabase/supabase-js";
@@ -538,6 +539,7 @@ function App() {
                   />
                 ))}
               </div>
+              <PromptBuilder />
               <div className="create-tools">
                 <button
                   onClick={() => {

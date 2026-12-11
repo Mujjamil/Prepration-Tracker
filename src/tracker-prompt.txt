@@ -1,0 +1,33 @@
+Create a complete, editable preparation tracker for this topic.
+
+Topic: [ENTER TOPIC]
+Optional goal, level, or scope:
+Optional syllabus, job description, notes, or existing tracker:
+Preferred file format: .txt
+
+Only the topic is required. If the other fields are blank, assume a learner who wants to progress from foundations to independent practical use. If I attach a sample for a different subject, copy its layout and build the content from scratch for my topic. If I ask to extend my existing tracker, preserve its completed items, stars, and existing IDs. Append new items in the appropriate sections.
+
+Build the curriculum
+1. Identify what someone should be able to explain, decide, and do by the end. Work backward from those outcomes. Cover the prerequisites first, then core concepts, methods, applications, and advanced topics relevant to the goal.
+2. Use the supplied syllabus or requirements as a coverage checklist. Include every requested item, combine true duplicates, and add missing prerequisites. Scale the tracker to the topic. A narrow topic may need only a few sections. A broad field may need hundreds of items. Let coverage determine the count.
+3. Write each item in simple, specific language. Give it one clear completion test. For example, “Find customers with zero orders using a LEFT JOIN” tells the learner exactly what to practice. Replace vague items like “Master SQL” with concrete skills.
+4. Include how things work, when to use them, common mistakes, and realistic practice wherever they matter. Match practice to the field. For interview prep, include follow-up questions, timed tasks, and project explanations. For an exam, include worked problems and timed revision. For a practical skill, include exercises and a final task with an observable result. Use personal project names only if I supply them.
+5. Mark the highest-priority items with a trailing ★. Use the star for foundational skills or items especially important to the stated goal. Keep it selective enough to guide a short revision session.
+
+Use this exact plain-text layout. This miniature example shows the syntax:
+
+SQL INTERVIEW PREPARATION
+Progress: 0/3
+
+1. Filtering Rows
+[ ] 1.1 Filter rows using WHERE ★
+[ ] 1.2 Find missing values using IS NULL
+
+2. Practical SQL
+[ ] 2.1 Find customers with zero orders using a LEFT JOIN ★
+
+Use an uppercase title, one progress line, numbered section headings, and one checkbox per item. Separate sections with one blank line. For a new tracker, start every item with [ ]. Use [x] only for confirmed completed items. Keep headings and items on their own lines. Keep explanations, tables, Markdown bullets, and code fences out of the file.
+
+Before delivery, check the finished file for missing requirements, vague or duplicate tasks, numbering errors, and unfinished sections. Verify that every item ID is unique and belongs to its section. Calculate Progress from the final checkbox lines: completed = number of [x] rows; total = number of [ ] and [x] rows combined. Never copy the sample's counts. Include the entire tracker in the file.
+
+Deliver a downloadable UTF-8 file named <Topic>_Preparation_Tracker.txt with a filename-safe version of the topic. If I request .textClipping and you can create a genuine macOS text clipping, deliver it in that format. Otherwise provide the complete .txt file. If attachments are unavailable, return the complete plain text in a copyable code block and give the intended filename.

@@ -893,3 +893,31 @@ h1 {
   .overview-content { padding-inline: 14px; }
   .metric { padding-inline: 8px; }
 }
+
+.prompt-builder {
+  margin: 24px 0;
+  padding: clamp(16px, 3vw, 28px);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--glass, white);
+  color: var(--ink);
+}
+.prompt-builder h2 { font-size: 1.3rem; font-weight: 650; }
+.prompt-builder p, .prompt-builder small { color: var(--muted); }
+.prompt-builder form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 14px;
+  margin-top: 18px;
+}
+.prompt-builder label { display: grid; gap: 6px; font-size: .9rem; font-weight: 600; }
+.prompt-builder :is(input, select, textarea) {
+  width: 100%; min-width: 0; padding: 10px 12px;
+  color: var(--ink); background: var(--field, white);
+  border: 1px solid var(--line); border-radius: 8px; font-weight: 400;
+}
+.prompt-builder textarea { resize: vertical; }
+.prompt-builder .prompt-wide, .prompt-builder form button { grid-column: 1 / -1; }
+.prompt-builder button { justify-self: start; }
+.prompt-result { display: grid; gap: 12px; margin-top: 20px; }
+.prompt-builder small:not(:empty) { display: block; margin-top: 8px; }

@@ -101,6 +101,8 @@ export function parseSource(text: string, filename = ""): ImportDraft {
     title: filename.replace(/\.(?:txt|textclipping)$/i, "").trim() || "Untitled tracker",
     lines: [],
   };
+  // Exported trackers include a calculated progress summary below the title.
+  if (/^Progress:\s*\d+\s*\/\s*\d+$/i.test(rows[1]?.raw.trim() ?? "")) rows.splice(1, 1);
   const first = rows[0];
   const second = rows[1];
   const nextStartsOutline =
