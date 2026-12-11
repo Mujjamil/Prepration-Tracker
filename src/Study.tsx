@@ -764,6 +764,7 @@ export default function Study({
                           : "")
                       }
                       key={s.id}
+                      aria-current={section?.id === s.id && !crossSection ? "true" : undefined}
                       onClick={() => selectSection(s.id)}
                     >
                       <FileText size={15} />

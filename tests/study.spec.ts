@@ -242,3 +242,36 @@ test("module dashboard tracks completion and priority across filters on mobile",
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(320);
 });
+
+test("long outline labels wrap while topic counts stay aligned", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Create tracker", exact: true }).click();
+  await page.getByRole("button", { name: /Import from file/ }).click();
+  const topics = Array.from({ length: 19 }, (_, i) => `2.${i + 1} Topic ${i + 1}`);
+  await page.getByLabel("Paste your tracker text").fill([
+    "Phase 1 – Study plan", "1. Strings", "1.1 String pool",
+    "2. Object-Oriented Programming and Memory Management", ...topics,
+  ].join("\n"));
+  await page.getByRole("group", { name: "Import from file" })
+    .getByRole("button", { name: "Create tracker" }).click();
+  const rows = page.locator(".st-section-link");
+  await rows.last().click();
+  await expect(rows.last()).toHaveAttribute("aria-current", "true");
+  await expect(rows.last().locator("small")).toHaveText("19");
+  for (const width of [1440, 800]) {
+    await page.setViewportSize({ width, height: 900 });
+    const counts = await rows.evaluateAll(buttons => buttons.map(button => {
+      const badge = button.querySelector("small")!;
+      const range = document.createRange();
+      range.selectNodeContents(badge);
+      const bounds = badge.getBoundingClientRect();
+      return {
+        right: bounds.right,
+        inside: bounds.right <= button.getBoundingClientRect().right,
+        lines: range.getClientRects().length,
+      };
+    }));
+    expect(counts[1].right).toEqual(counts[0].right);
+    expect(counts.every(c => c.inside && c.lines === 1)).toBe(true);
+  }
+});
