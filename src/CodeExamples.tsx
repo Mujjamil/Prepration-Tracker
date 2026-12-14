@@ -25,7 +25,7 @@ const grammars = {
 for (const [name, grammar] of Object.entries(grammars))
   hljs.registerLanguage(name.toLowerCase(), grammar);
 
-function CodePreview({ example }: { example: CodeExample }) {
+export function CodePreview({ example }: { example: CodeExample }) {
   // Highlight.js escapes the source before adding its own token spans.
   const markup = useMemo(
     () =>

@@ -16,6 +16,7 @@ import {
   List,
   ListFilter,
   NotebookPen,
+  Maximize2,
   PanelLeftClose,
   PanelLeftOpen,
   Pencil,
@@ -32,6 +33,40 @@ import type { Phase, Section, Topic, Tracker } from "./model";
 import "./study.css";
 
 const CodeExamples = lazy(() => import("./CodeExamples"));
+
+const ReviewCode = lazy(() => import("./CodeExamples").then(module => ({ default: module.CodePreview })));
+
+function QuestionReview({ topic, close }: { topic: Topic; close: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const element = dialog.current!;
+    element.showModal();
+    return () => element.close();
+  }, []);
+  const examples = topic.examples?.filter(example => example.code.trim()) ?? [];
+  return (
+    <dialog className="question-review" ref={dialog} onCancel={close} aria-labelledby="review-question">
+      <header>
+        <span>Question review</span>
+        <button className="st-btn" autoFocus onClick={close}><X size={16} /> Close</button>
+      </header>
+      <article>
+        <h1 id="review-question">{topic.number} {topic.title}</h1>
+        {topic.notes.trim() && <section><h2>Answer</h2><p>{topic.notes}</p></section>}
+        {examples.length > 0 && <section>
+          <h2>Code</h2>
+          <Suspense fallback={<small>Loading code…</small>}>
+            {examples.map(example => <div className="code-example" key={example.id}>
+              <div className="code-actions">{example.language}</div>
+              <ReviewCode example={example} />
+            </div>)}
+          </Suspense>
+        </section>}
+        {!topic.notes.trim() && !examples.length && <p>Add notes or a code example to review this question.</p>}
+      </article>
+    </dialog>
+  );
+}
 
 type Props = {
   tracker: Tracker;
@@ -218,6 +253,7 @@ export default function Study({
   const [query, setQuery] = useState("");
   const [closedPhases, setClosedPhases] = useState<Set<string>>(new Set());
   const [openNotes, setOpenNotes] = useState<Set<string>>(new Set());
+  const [reviewId, setReviewId] = useState("");
   const [removal, setRemoval] = useState<Removal | null>(null);
   const [focusId, setFocusId] = useState("");
   const contentRef = useRef<HTMLDivElement>(null);
@@ -227,6 +263,7 @@ export default function Study({
     sections[0];
   const section = selected?.section;
   const rows = topicRows(tracker);
+  const reviewTopic = reviewId ? rows.find(row => row.topic.id === reviewId)?.topic : undefined;
   const flagged = rows.filter(({ topic }) => topic.revise);
   const { done, total, percent } = progress(tracker);
   const completedModules = sections.filter(
@@ -459,6 +496,7 @@ export default function Study({
       </div>
       {openNotes.has(topic.id) && (
         <div className="st-note">
+          <button className="st-btn" onClick={() => setReviewId(topic.id)}><Maximize2 size={15} /> Full-screen review</button>
           <label>
             Personal notes
             <textarea
@@ -1109,6 +1147,7 @@ export default function Study({
           )}
         </div>
       </div>
+      {reviewTopic && <QuestionReview topic={reviewTopic} close={() => setReviewId("")} />}
       {removal && (
         <RemovalDialog
           item={removal}

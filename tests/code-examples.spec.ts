@@ -21,6 +21,14 @@ test("code examples retain indentation and language with a topic's notes", async
   await expect(page.locator("pre code .hljs-keyword").first()).toHaveText(
     "SELECT",
   );
+  const expand = page.getByRole("button", { name: "Full-screen review" });
+  await expand.click();
+  const review = page.getByRole("dialog");
+  await expect(review.getByText("Return the first row of the result.")).toBeVisible();
+  expect(await review.locator("pre code").textContent()).toBe(source);
+  await page.keyboard.press("Escape");
+  await expect(review).toHaveCount(0);
+  await expect(expand).toBeFocused();
   await page.reload();
   await notes.click();
   await expect(answer).toHaveValue("Return the first row of the result.");
