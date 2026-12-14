@@ -952,3 +952,42 @@
 @media (pointer: coarse) {
   .st-review-trigger { min-height: 44px; }
 }
+
+.note-edit-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 0;
+  color: var(--st-blue);
+}
+.note-content {
+  min-width: 0;
+  color: var(--st-ink);
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+.note-content p { white-space: pre-wrap; }
+.note-table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--st-line);
+  border-radius: 9px;
+  margin-block: 10px;
+  background: var(--field, white);
+}
+.note-table-scroll table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .9rem;
+  line-height: 1.5;
+  text-align: left;
+}
+.note-table-scroll :is(th, td) {
+  min-width: 9ch;
+  padding: .65rem .8rem;
+  vertical-align: top;
+}
+.note-table-scroll th { background: var(--st-tint); font-weight: 650; }
+.note-table-scroll td { border-top: 1px solid var(--st-line); }
+.note-table-scroll :is(td, th) + :is(td, th) { border-left: 1px solid var(--st-line); }
+.note-table-scroll code { color: var(--st-blue); font-size: .92em; }

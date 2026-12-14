@@ -30,6 +30,7 @@ import {
 } from "lucide-react";
 import { progress, uid } from "./model";
 import type { Phase, Section, Topic, Tracker } from "./model";
+import { AnswerEditor, ReadAnswer } from "./NoteAnswer";
 import "./study.css";
 
 const CodeExamples = lazy(() => import("./CodeExamples"));
@@ -66,9 +67,9 @@ function QuestionReview({ topic, update, close }: {
         {(editing || topic.notes.trim()) && <section>
           <h2 id="review-answer">Answer</h2>
           {editing ? (
-            <textarea className="review-answer-input" aria-labelledby="review-answer"
-              rows={8} value={topic.notes} onChange={e => update({ notes: e.target.value })} />
-          ) : <p>{topic.notes}</p>}
+            <AnswerEditor className="review-answer-input" aria-labelledby="review-answer"
+              rows={8} text={topic.notes} update={notes => update({ notes })} />
+          ) : <ReadAnswer text={topic.notes} />}
         </section>}
         {(editing || examples.length > 0) && <section>
           <h2>Code</h2>
@@ -527,15 +528,13 @@ export default function Study({
               Full-screen review
             </button>
           </div>
-          <textarea
+          <AnswerEditor inline
             id={"note-" + topic.id}
             aria-label={"Personal notes for " + topic.title}
             rows={3}
             placeholder="Write a reminder, example, or question…"
-            value={topic.notes}
-            onChange={(e) =>
-              setTopic(topic.id, owner.id, { notes: e.target.value })
-            }
+            text={topic.notes}
+            update={notes => setTopic(topic.id, owner.id, { notes })}
           />
           <Suspense fallback={<small>Loading code editor…</small>}>
             <CodeExamples
