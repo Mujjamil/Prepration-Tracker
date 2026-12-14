@@ -36,7 +36,12 @@ const CodeExamples = lazy(() => import("./CodeExamples"));
 
 const ReviewCode = lazy(() => import("./CodeExamples").then(module => ({ default: module.CodePreview })));
 
-function QuestionReview({ topic, close }: { topic: Topic; close: () => void }) {
+function QuestionReview({ topic, update, close }: {
+  topic: Topic;
+  update: (patch: Partial<Pick<Topic, "notes" | "examples">>) => void;
+  close: () => void;
+}) {
+  const [editing, setEditing] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const element = dialog.current!;
@@ -48,21 +53,35 @@ function QuestionReview({ topic, close }: { topic: Topic; close: () => void }) {
     <dialog className="question-review" ref={dialog} onCancel={close} aria-labelledby="review-question">
       <header>
         <span>Question review</span>
-        <button className="st-btn" autoFocus onClick={close}><X size={16} /> Close</button>
+        <div className="review-actions">
+          <button className="st-review-trigger" onClick={() => setEditing(!editing)}>
+            {editing ? <Check size={15} /> : <Pencil size={15} />}
+            {editing ? "Done editing" : "Edit"}
+          </button>
+          <button className="st-btn" autoFocus onClick={close}><X size={16} /> Close</button>
+        </div>
       </header>
       <article>
         <h1 id="review-question">{topic.number} {topic.title}</h1>
-        {topic.notes.trim() && <section><h2>Answer</h2><p>{topic.notes}</p></section>}
-        {examples.length > 0 && <section>
+        {(editing || topic.notes.trim()) && <section>
+          <h2 id="review-answer">Answer</h2>
+          {editing ? (
+            <textarea className="review-answer-input" aria-labelledby="review-answer"
+              rows={8} value={topic.notes} onChange={e => update({ notes: e.target.value })} />
+          ) : <p>{topic.notes}</p>}
+        </section>}
+        {(editing || examples.length > 0) && <section>
           <h2>Code</h2>
           <Suspense fallback={<small>Loading code…</small>}>
-            {examples.map(example => <div className="code-example" key={example.id}>
+            {editing ? (
+              <CodeExamples examples={topic.examples ?? []} onChange={examples => update({ examples })} />
+            ) : examples.map(example => <div className="code-example" key={example.id}>
               <div className="code-actions">{example.language}</div>
               <ReviewCode example={example} />
             </div>)}
           </Suspense>
         </section>}
-        {!topic.notes.trim() && !examples.length && <p>Add notes or a code example to review this question.</p>}
+        {!editing && !topic.notes.trim() && !examples.length && <p>Select Edit to add an answer or code example.</p>}
       </article>
     </dialog>
   );
@@ -263,7 +282,7 @@ export default function Study({
     sections[0];
   const section = selected?.section;
   const rows = topicRows(tracker);
-  const reviewTopic = reviewId ? rows.find(row => row.topic.id === reviewId)?.topic : undefined;
+  const reviewRow = reviewId ? rows.find(row => row.topic.id === reviewId) : undefined;
   const flagged = rows.filter(({ topic }) => topic.revise);
   const { done, total, percent } = progress(tracker);
   const completedModules = sections.filter(
@@ -496,21 +515,28 @@ export default function Study({
       </div>
       {openNotes.has(topic.id) && (
         <div className="st-note">
-          <button className="st-btn" onClick={() => setReviewId(topic.id)}><Maximize2 size={15} /> Full-screen review</button>
-          <label>
-            Personal notes
-            <textarea
-              aria-label={"Personal notes for " + topic.title}
-              rows={3}
-              placeholder="Write a reminder, example, or question…"
-              value={topic.notes}
-              onChange={(e) =>
-                setTopic(topic.id, owner.id, {
-                  notes: e.target.value,
-                })
-              }
-            />
-          </label>
+          <div className="st-note-heading">
+            <label htmlFor={"note-" + topic.id}>Personal notes</label>
+            <button
+              type="button"
+              className="st-review-trigger"
+              aria-haspopup="dialog"
+              onClick={() => setReviewId(topic.id)}
+            >
+              <Maximize2 size={14} aria-hidden="true" />
+              Full-screen review
+            </button>
+          </div>
+          <textarea
+            id={"note-" + topic.id}
+            aria-label={"Personal notes for " + topic.title}
+            rows={3}
+            placeholder="Write a reminder, example, or question…"
+            value={topic.notes}
+            onChange={(e) =>
+              setTopic(topic.id, owner.id, { notes: e.target.value })
+            }
+          />
           <Suspense fallback={<small>Loading code editor…</small>}>
             <CodeExamples
               examples={topic.examples ?? []}
@@ -1147,7 +1173,11 @@ export default function Study({
           )}
         </div>
       </div>
-      {reviewTopic && <QuestionReview topic={reviewTopic} close={() => setReviewId("")} />}
+      {reviewRow && <QuestionReview
+        topic={reviewRow.topic}
+        update={patch => setTopic(reviewRow.topic.id, reviewRow.section.id, patch)}
+        close={() => setReviewId("")}
+      />}
       {removal && (
         <RemovalDialog
           item={removal}

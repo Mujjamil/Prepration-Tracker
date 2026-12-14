@@ -896,4 +896,59 @@
 .question-review h2 { margin: 2rem 0 .65rem; font-weight: 650; }
 .question-review article p { white-space: pre-wrap; line-height: 1.75; }
 .question-review .code-example pre { max-height: none; }
-.st-note > .st-btn { margin-bottom: 10px; }
+.review-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.question-review header { flex-wrap: wrap; gap: 8px; }
+.question-review textarea {
+  display: block;
+  width: 100%;
+  field-sizing: content;
+  resize: vertical;
+  color: var(--st-ink);
+  background: var(--field, white);
+}
+.review-answer-input {
+  min-height: 10rem;
+  padding: 12px;
+  border: 1px solid var(--st-line);
+  border-radius: 8px;
+  line-height: 1.75;
+}
+.question-review .code-input {
+  min-height: 9rem;
+  padding: 12px;
+  font: 0.9rem/1.65 ui-monospace, monospace;
+  tab-size: 4;
+}
+.st-note-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.st-review-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  margin-inline-start: auto;
+  padding: 4px 10px;
+  border: 1px solid color-mix(in srgb, var(--st-blue) 24%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--st-blue) 7%, transparent);
+  color: var(--st-blue);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.st-review-trigger:is(:hover, :focus-visible) {
+  background: var(--st-tint);
+  border-color: var(--st-blue);
+}
+@media (pointer: coarse) {
+  .st-review-trigger { min-height: 44px; }
+}
