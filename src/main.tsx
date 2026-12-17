@@ -1,3 +1,4 @@
+import markUrl from "./mark.svg?no-inline";
 import Wordmark from "./Wordmark";
 import PromptBuilder from "./PromptBuilder";
 import { createRoot } from "react-dom/client";
@@ -337,7 +338,7 @@ function App() {
         </button>
         <div className="rail-header">
           <a href="/#home" className="brand" aria-label="Prepration Tracker" onClick={() => setDrawer(false)}>
-            {compact ? <img src="/mark.svg" alt="" /> : <Wordmark />}
+            {compact ? <img src={markUrl} alt="" /> : <Wordmark />}
           </a>
           {!compact && (
             <button className="icon drawer-close" aria-label="Close menu" onClick={() => setDrawer(false)}>
