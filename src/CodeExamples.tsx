@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Code2, Plus } from "lucide-react";
+import { Code2, Plus, Terminal } from "lucide-react";
 import hljs from "highlight.js/lib/core";
 import java from "highlight.js/lib/languages/java";
 import sql from "highlight.js/lib/languages/sql";
@@ -38,7 +38,12 @@ export function CodePreview({ example }: { example: CodeExample }) {
     [example.code, example.language],
   );
   return (
-    <pre tabIndex={0} aria-label={example.language + " code example"}>
+    <pre
+      tabIndex={0}
+      aria-label={example.language === "Output"
+        ? "Code output"
+        : example.language + " code example"}
+    >
       {markup === null ? (
         <code>{example.code}</code>
       ) : (
@@ -64,14 +69,18 @@ export default function CodeExamples({
       {examples.map((ex) => (
         <div className="code-example" key={ex.id}>
           <div className="code-actions">
-            <Code2 size={15} aria-hidden="true" />
+            {ex.language === "Output" ? (
+              <Terminal size={15} aria-hidden="true" />
+            ) : (
+              <Code2 size={15} aria-hidden="true" />
+            )}
             {editing === ex.id ? (
               <select
                 aria-label="Code language"
                 value={ex.language}
                 onChange={(e) => update(ex.id, { language: e.target.value })}
               >
-                {["Plain text", ...Object.keys(grammars)].map((l) => (
+                {["Plain text", "Output", ...Object.keys(grammars)].map((l) => (
                   <option key={l}>{l}</option>
                 ))}
               </select>
@@ -86,7 +95,7 @@ export default function CodeExamples({
                 setRemoving(null);
               }}
             >
-              {editing === ex.id ? "Done" : "Edit code"}
+              {editing === ex.id ? "Done" : ex.language === "Output" ? "Edit output" : "Edit code"}
             </button>
             <button
               type="button"
@@ -114,20 +123,24 @@ export default function CodeExamples({
             <textarea
               className="code-input"
               autoFocus
-              aria-label="Code example"
+              aria-label={ex.language === "Output" ? "Code output" : "Code example"}
               spellCheck={false}
               autoCorrect="off"
               autoCapitalize="off"
               wrap="off"
               rows={5}
-              placeholder="Paste or type your code…"
+              placeholder={ex.language === "Output"
+                ? "Paste or type the output…"
+                : "Paste or type your code…"}
               value={ex.code}
               onChange={(e) => update(ex.id, { code: e.target.value })}
             />
           ) : ex.code ? (
             <CodePreview example={ex} />
           ) : (
-            <p className="code-empty">No code added yet.</p>
+            <p className="code-empty">
+              {ex.language === "Output" ? "No output added yet." : "No code added yet."}
+            </p>
           )}
         </div>
       ))}
@@ -141,7 +154,9 @@ export default function CodeExamples({
             ...examples,
             {
               id,
-              language: examples.at(-1)?.language ?? "Plain text",
+              language: examples
+                .filter((ex) => ex.language !== "Output")
+                .at(-1)?.language ?? "Plain text",
               code: "",
             },
           ]);

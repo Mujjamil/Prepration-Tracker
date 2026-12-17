@@ -58,3 +58,23 @@ test("code examples retain indentation and language with a topic's notes", async
   await expect(page.locator("pre code")).toHaveCount(0);
   await expect(answer).toHaveValue(revisedAnswer);
 });
+
+test("Output preserves literal results in notes and full-screen review", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Continue", exact: true }).first().click();
+  const notes = page.getByRole("button", { name: /^Notes for / }).first();
+  await notes.click();
+  await page.getByRole("button", { name: "Add code" }).click();
+  const output = "Results\n  <strong>John</strong>\n  Sarah\n1200";
+  await page.getByLabel("Code example", { exact: true }).fill(output);
+  await page.getByLabel("Code language").selectOption("Output");
+  await page.getByRole("button", { name: "Done", exact: true }).click();
+  await page.reload();
+  await notes.click();
+  await expect(page.getByRole("button", { name: "Edit output" })).toBeVisible();
+  await page.getByRole("button", { name: "Full-screen review" }).click();
+  const review = page.getByRole("dialog");
+  await expect(review.getByText("Output", { exact: true })).toBeVisible();
+  expect(await review.getByLabel("Code output").textContent()).toBe(output);
+  await expect(review.locator("pre strong")).toHaveCount(0);
+});
