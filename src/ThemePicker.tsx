@@ -21,7 +21,7 @@ function apply(preference: Preference) {
   document.documentElement.dataset.theme = dark ? "dark" : "light";
   document
     .querySelector('meta[name="theme-color"]')
-    ?.setAttribute("content", dark ? "#141927" : "#e2e8f1");
+    ?.setAttribute("content", dark ? "#10100f" : "#c3ddee");
 }
 apply(readPreference());
 

@@ -1,19 +1,20 @@
+import Wordmark from "./Wordmark";
 import PromptBuilder from "./PromptBuilder";
 import { createRoot } from "react-dom/client";
 import { useState, useEffect, useRef, useMemo } from "react";
 import type { User } from "@supabase/supabase-js";
 import {
+  X,
+  ChevronDown,
   LayoutGrid,
+  CheckCheck,
   Layers3,
   BookOpen,
   Plus,
   RotateCcw,
   Menu,
-  CalendarDays,
+  ArrowUpRight,
   ChevronRight,
-  PanelLeft,
-  CheckCheck,
-  Folder,
   Search,
   UserRound,
   LogOut,
@@ -23,7 +24,6 @@ import {
   Trash2,
   Pencil,
   Link2,
-  LibraryBig,
   Bookmark,
   ArrowLeft,
 } from "lucide-react";
@@ -46,9 +46,14 @@ import { ChangePassword, recoveryPath } from "./PasswordRecovery";
 import Study from "./Study";
 import Import from "./Import";
 import "./style.css";
-import "./glass.css";
+import "@fontsource-variable/inter";
 import "./appearance.css";
+import "./workspace.css";
 import ThemePicker from "./ThemePicker";
+
+import { entrance } from "./entrance";
+
+const animateDashboard = entrance("#dashboard-title, .folio-count, .folio-caption");
 
 const builtins = [template("java"), template("data")];
 const message = (e: unknown) =>
@@ -75,6 +80,8 @@ function App() {
       new URLSearchParams(location.hash.slice(1)).get("type") === "recovery",
   );
   const [drawer, setDrawer] = useState(false),
+    [compact, setCompact] = useState(false),
+    [quickOpen, setQuickOpen] = useState(true),
     [query, setQuery] = useState(""),
     [find, setFind] = useState(false),
     [modal, setModal] = useState(""),
@@ -94,19 +101,13 @@ function App() {
     [useId, setUseId] = useState(
       new URLSearchParams(location.search).get("use"),
     );
-  const [mobile, setMobile] = useState(
-    () => matchMedia("(max-width:850px)").matches,
-  );
   useEffect(() => {
-    const mq = matchMedia("(max-width:850px)");
-    const resize = () => setMobile(mq.matches);
     const escape = (e: KeyboardEvent) => {
       if (e.key === "Escape") setDrawer(false);
     };
-    mq.addEventListener("change", resize);
+
     window.addEventListener("keydown", escape);
     return () => {
-      mq.removeEventListener("change", resize);
       window.removeEventListener("keydown", escape);
     };
   }, []);
@@ -256,6 +257,8 @@ function App() {
     }
   }
   const all = items.flatMap(topics),
+    completed = all.filter((t) => t.done).length,
+    completion = all.length ? Math.round(100 * completed / all.length) : 0,
     flagged = all.filter((t) => t.revise).length;
   const current = items.find((t) => t.id === page.split("/")[1]),
     isStudy = page.startsWith("study/") || page.startsWith("review/");
@@ -301,6 +304,8 @@ function App() {
   ) => (
     <button
       className={"nav-link " + (p === page ? "selected" : "")}
+      title={title}
+      aria-current={p === page ? "page" : undefined}
       onClick={() => navigate(p)}
     >
       <Icon size={19} />
@@ -319,32 +324,71 @@ function App() {
       )}
       <aside
         aria-label="Workspace navigation"
-        inert={mobile && !drawer}
-        className={"rail " + (drawer ? "opened" : "")}
+        inert={!drawer}
+        className={`rail${drawer ? " opened" : ""}${compact ? " compact" : ""}`}
       >
-        <a href="/#home" className="brand">
-          <img src="/mark.svg" alt="" />
-          <span>
-            Prepration <em>Tracker</em>
-          </span>
-        </a>
-        <div className="rail-group">
-          <div className="rail-label">Workspace</div>
-          {menuItem("home", "My Trackers", LayoutGrid)}
-          {menuItem("revision", "Revision", RotateCcw, flagged)}
-          {menuItem("templates", "Templates", Layers3)}
+        <button
+          className="rail-toggle"
+          aria-label={compact ? "Expand sidebar" : "Collapse sidebar"}
+          aria-expanded={!compact}
+          onClick={() => setCompact(!compact)}
+        >
+          <ChevronRight size={17} />
+        </button>
+        <div className="rail-header">
+          <a href="/#home" className="brand" aria-label="Prepration Tracker" onClick={() => setDrawer(false)}>
+            {compact ? <img src="/mark.svg" alt="" /> : <Wordmark />}
+          </a>
+          {!compact && (
+            <button className="icon drawer-close" aria-label="Close menu" onClick={() => setDrawer(false)}>
+              <X size={17} />
+            </button>
+          )}
         </div>
-        {!!items.length && (
-          <div className="rail-group quick">
-            <div className="rail-label">Quick access</div>
-            {items.slice(0, 5).map((t) => (
-              <button key={t.id} onClick={() => navigate("study/" + t.id)}>
-                <i className={"dot " + t.theme} />
-                <span>{t.title}</span>
-              </button>
-            ))}
+        <div className="rail-scroll">
+          <div className="rail-group">
+            {menuItem("home", "My Trackers", LayoutGrid)}
+            {menuItem("revision", "Revision", RotateCcw, flagged)}
+            {menuItem("templates", "Templates", Layers3)}
           </div>
-        )}
+          {!!items.length && (
+            <div className="rail-group quick">
+              <button
+                className="nav-link quick-toggle"
+                aria-expanded={!compact && quickOpen}
+                aria-controls="quick-trackers"
+                title="Quick access"
+                onClick={() => {
+                  setQuickOpen(compact || !quickOpen);
+                  setCompact(false);
+                }}
+              >
+                <Bookmark size={19} />
+                <span>Quick access</span>
+                <ChevronDown size={16} />
+              </button>
+              <div id="quick-trackers" hidden={compact || !quickOpen}>
+                {items.slice(0, 5).map((t) => {
+                  const list = topics(t);
+                  const done = list.filter((topic) => topic.done).length;
+                  return (
+                    <button
+                      key={t.id}
+                      aria-current={isStudy && current?.id === t.id ? "page" : undefined}
+                      onClick={() => navigate("study/" + t.id)}
+                    >
+                      <span className="rail-title">
+                        {t.title}
+                        <small>{done} of {list.length} completed</small>
+                      </span>
+                      <ArrowUpRight size={17} aria-hidden="true" />
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </div>
         <div className="profile">
           <div className="avatar">
             <UserRound size={19} />
@@ -375,30 +419,24 @@ function App() {
           )}
         </div>
       </aside>
-      <main className="main-shell" inert={mobile && drawer}>
+      <main className="main-shell" inert={drawer}>
         <header className="topbar">
           <button
             className="mobile-menu icon"
             aria-label="Open navigation"
-            onClick={() => setDrawer(true)}
+            onClick={() => { setCompact(false); setDrawer(true); }}
           >
             <Menu />
           </button>
-          <div className="crumb">
-            <PanelLeft size={16} />
-            <span>Workspace</span>
-            <ChevronRight size={13} />
-            <strong>{nav}</strong>
-          </div>
+          <a className="masthead" href="/#home">
+            <Wordmark />
+          </a>
+          <nav aria-label="Main navigation">
+            {menuItem("home", "My Trackers", LayoutGrid)}
+            {menuItem("revision", "Revision", RotateCcw, flagged)}
+            {menuItem("templates", "Templates", Layers3)}
+          </nav>
           <div className="header-tools">
-            <div className="top-date">
-              <CalendarDays size={15} />
-              {new Date().toLocaleDateString("en-US", {
-                month: "short",
-                day: "numeric",
-                year: "numeric",
-              })}
-            </div>
             <ThemePicker />
           </div>
         </header>
@@ -521,12 +559,7 @@ function App() {
             <>
               <div className="page-head">
                 <div>
-                  <div className="eyeline">
-                    <Layers3 size={14} />
-                    Template library
-                  </div>
                   <h1>{nav}</h1>
-                  <p>Choose a starting point for your study sessions.</p>
                 </div>
               </div>
               <div className="cards">
@@ -558,7 +591,9 @@ function App() {
                   <FileText />
                   <span>
                     <strong>Import from file</strong>
-                    <small>Upload .txt or .textClipping, or paste your study list.</small>
+                    <small>
+                      Upload .txt or .textClipping, or paste your study list.
+                    </small>
                   </span>
                   <ChevronRight />
                 </button>
@@ -568,10 +603,6 @@ function App() {
             <>
               <div className="page-head">
                 <div>
-                  <div className="eyeline">
-                    <Bookmark size={14} />
-                    Study workspace
-                  </div>
                   <h1>Revision</h1>
                   <p>
                     {flagged} {flagged === 1 ? "topic" : "topics"} flagged to
@@ -614,55 +645,43 @@ function App() {
             </>
           ) : (
             <>
-              <div className="page-head">
-                <div>
-                  <div className="eyeline">
-                    <span className="tiny-mark" />
-                    Study workspace
-                  </div>
-                  <h1 className="dashboard-title">My Trackers</h1>
-                  <p>Pick up where you left off, or start something new.</p>
+              <section ref={animateDashboard} className="folio" aria-labelledby="dashboard-title">
+                <div className="folio-heading">
+                  <h1 id="dashboard-title">My Trackers</h1>
+                  <button className="folio-create" onClick={() => go("create")}>
+                    <Plus size={18} /> Create tracker
+                  </button>
                 </div>
-                <button className="primary" onClick={() => go("create")}>
-                  <Plus size={17} />
-                  Create tracker
-                </button>
-              </div>
-              <section className="overview">
-                <div className="overview-content">
-                  <div className="overview-kicker">
-                    <span /> Workspace snapshot
+                <div className="folio-overview" role="group" aria-label="Study overview">
+                  <div className="folio-image">
+                    <div className="folio-count">
+                      <CheckCheck className="overview-icon" size={20} />
+                      <strong>
+                        {completed} <i>/</i> {all.length}
+                      </strong>
+                      <span>Topics completed</span>
+                      <div className="folio-meter">
+                        <div><i style={{ width: completion + "%" }} /></div>
+                        {completion}%
+                      </div>
+                    </div>
                   </div>
-                  <h2>Study overview</h2>
-                  <div className="metrics">
-                    {[
-                      [LibraryBig, items.length, "Trackers"],
-                      [
-                        CheckCheck,
-                        all.filter((t) => t.done).length,
-                        "Topics completed",
-                      ],
-                      [Bookmark, flagged, "To revise"],
-                    ].map(([I, n, label]) => {
-                      const Icon = I as typeof Folder;
-                      return (
-                        <div className="metric" key={String(label)}>
-                          <strong>{String(n).padStart(2, "0")}</strong>
-                          <span>
-                            <Icon size={14} />
-                            {String(label)}
-                          </span>
-                        </div>
-                      );
-                    })}
+                  <div className="folio-caption">
+                    <span>
+                      <LayoutGrid className="overview-icon" size={18} />
+                      <strong>{items.length}</strong>{" "}
+                      {items.length === 1 ? "tracker" : "trackers"}
+                    </span>
+                    <button onClick={() => navigate("revision")}>
+                      <RotateCcw className="overview-icon" size={18} />
+                      <strong>{flagged}</strong> to revise <ArrowUpRight size={16} />
+                    </button>
                   </div>
                 </div>
               </section>
               <section className="collection">
                 <div className="collection-head">
-                  <h2>
-                    Your collection <span>{items.length}</span>
-                  </h2>
+                  <h2>All trackers</h2>
                   <div>
                     <button
                       className="icon"

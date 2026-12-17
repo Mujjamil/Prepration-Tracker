@@ -85,10 +85,10 @@
   font-style: italic;
 }
 [data-theme="dark"] .code-example {
-  background: #171d2c;
+  background: var(--surface);
 }
 [data-theme="dark"] :is(.code-actions, .code-confirm) {
-  background: #30394e;
+  background: var(--raised);
   color: var(--ink);
 }
 [data-theme="dark"] .code-example pre {
@@ -97,7 +97,7 @@
 [data-theme="dark"]
   .code-example
   :is(.hljs-keyword, .hljs-selector-tag, .hljs-literal) {
-  color: #d6adff;
+  color: #f4cc83;
 }
 [data-theme="dark"] .code-example :is(.hljs-string, .hljs-attr, .hljs-regexp) {
   color: #97deb8;
@@ -108,5 +108,5 @@
   color: #f6c397;
 }
 [data-theme="dark"] .code-example .hljs-comment {
-  color: #bbc4d5;
+  color: var(--muted);
 }

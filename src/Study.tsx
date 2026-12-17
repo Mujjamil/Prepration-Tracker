@@ -31,7 +31,35 @@ import {
 import { progress, uid } from "./model";
 import type { Phase, Section, Topic, Tracker } from "./model";
 import { AnswerEditor, ReadAnswer } from "./NoteAnswer";
+import { entrance } from "./entrance";
 import "./study.css";
+
+const animateSummary = entrance("dl > div");
+
+function Metric({ label, icon, value, total }: {
+  label: string;
+  icon: ReactNode;
+  value: number;
+  total?: number;
+}) {
+  const fraction = total === undefined ? value / 100 : total ? value / total : 0;
+  return (
+    <div>
+      <dt>
+        <span className="st-gauge" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none" strokeWidth="2.5">
+            <circle cx="20" cy="20" r="18" stroke="var(--line)" />
+            <circle cx="20" cy="20" r="18" stroke="currentColor" pathLength="1"
+              strokeDasharray="1" strokeDashoffset={1 - fraction} transform="rotate(-90 20 20)" />
+          </svg>
+          {icon}
+        </span>
+        {label}
+      </dt>
+      <dd>{value}{total === undefined ? "%" : <span>/{total}</span>}</dd>
+    </div>
+  );
+}
 
 const CodeExamples = lazy(() => import("./CodeExamples"));
 
@@ -51,7 +79,7 @@ function QuestionReview({ topic, update, close }: {
   }, []);
   const examples = topic.examples?.filter(example => example.code.trim()) ?? [];
   return (
-    <dialog className="question-review" ref={dialog} onCancel={close} aria-labelledby="review-question">
+    <dialog className="question-review" ref={dialog} onClose={close} aria-labelledby="review-question">
       <header>
         <span>Question review</span>
         <div className="review-actions">
@@ -59,7 +87,7 @@ function QuestionReview({ topic, update, close }: {
             {editing ? <Check size={15} /> : <Pencil size={15} />}
             {editing ? "Done editing" : "Edit"}
           </button>
-          <button className="st-btn" autoFocus onClick={close}><X size={16} /> Close</button>
+          <button className="st-btn" onClick={() => dialog.current?.close()}><X size={16} /> Close</button>
         </div>
       </header>
       <article>
@@ -589,7 +617,9 @@ export default function Study({
               />
             </label>
           ) : (
-            <h1>{tracker.title}</h1>
+            <h1 className={tracker.title.trim().toLowerCase() === "java full stack" ? "st-java-heading" : undefined}>
+              {tracker.title}
+            </h1>
           )}
         </div>
         <div className="st-actions">
@@ -612,43 +642,13 @@ export default function Study({
           </button>
         </div>
       </header>
-      <section className="st-summary" aria-label="Tracker progress">
+      <section ref={animateSummary} className="st-summary" aria-label="Tracker progress">
         <dl>
-          <div>
-            <dt>
-              <CircleCheck size={15} />
-              Overall progress
-            </dt>
-            <dd>{percent}%</dd>
-          </div>
-          <div>
-            <dt>
-              <CheckCheck size={15} />
-              Topics completed
-            </dt>
-            <dd>
-              {done}/{total}
-            </dd>
-          </div>
-          <div>
-            <dt>
-              <Layers size={15} />
-              Modules completed
-            </dt>
-            <dd>
-              {completedModules}/{sections.length}
-            </dd>
-          </div>
-          <div>
-            <dt>
-              <Star size={15} />
-              Priority topics
-            </dt>
-            <dd>
-              {priority.filter(({ topic }) => topic.done).length}/
-              {priority.length}
-            </dd>
-          </div>
+          <Metric label="Overall progress" icon={<CircleCheck size={17} />} value={percent} />
+          <Metric label="Topics completed" icon={<CheckCheck size={17} />} value={done} total={total} />
+          <Metric label="Modules completed" icon={<Layers size={17} />} value={completedModules} total={sections.length} />
+          <Metric label="Priority topics" icon={<Star size={17} />}
+            value={priority.filter(({ topic }) => topic.done).length} total={priority.length} />
         </dl>
         <div
           className="st-track"
@@ -658,7 +658,7 @@ export default function Study({
           aria-valuemax={100}
           aria-valuenow={percent}
         >
-          <i style={{ width: percent + "%" }} />
+          <i style={{ transform: `scaleX(${percent / 100})` }} />
         </div>
       </section>
       <div

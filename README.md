@@ -148,8 +148,10 @@ With Google Chrome installed, run `npm run test:e2e`. If Chrome is missing, inst
 | A save fails during study | Keep the tab open and use **Retry** after restoring connectivity. If the app reports a conflicting edit from another session, copy your unsaved text before reloading the latest version. |
 # Prepration-Tracker
 
-## Dashboard artwork
+## Dashboard image
 
-The frosted workspace uses a locally bundled [reading pavilion panorama](public/reading-pavilion.webp). It was generated with the built-in ImageGen tool using this prompt.
+The dark mode [dashboard panorama](public/folio.webp) was generated with the built-in ImageGen tool using this prompt.
 
-> Wide panoramic architectural photograph for a study dashboard. A quiet curved-glass reading pavilion on the right beside an alpine lake at blue hour, warmly lit bookshelves, soft peach horizon and pale blue mountains stretching into open space at left. No people, lettering or interface.
+> Ultra-wide panoramic photograph, 3:1. Luxury design gallery editorial still life. Extreme macro abstract closeup of a sculptural open book, its hundreds of thin unprinted champagne ivory paper pages tightly curved in a dramatic sweeping wave across the frame, gilded bronze edges, exquisite ribbed texture lit by one raking warm sidelight against pitch black. Monumental elegant sweeping arcs from lower left to upper right. Dramatic chiaroscuro. No lettering, text, branding or interface.
+
+Light mode pairs the study horizon with a [sky-blue book banner](public/folio-light.webp) and a summary of progress across trackers.

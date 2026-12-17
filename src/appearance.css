@@ -45,27 +45,12 @@
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --ink: #eff1fa;
-  --muted: #c0c6d8;
-  --accent: #c9baff;
-  --line: #465065;
-  --glass: linear-gradient(120deg, #242c40ef, #202737eb);
-  --glass-edge: 1px solid #59627b8c;
-  --glass-shadow: inset 0 1px 0 #ffffff12, 0 8px 24px #070a142e;
-  --field: #171d2c;
-  --raised: #30394e;
-  --highlight: #403a5b;
-  background: #141927;
+  accent-color: var(--accent);
 }
 :root[data-theme="light"] {
   color-scheme: light;
 }
 [data-theme="dark"] {
-  body::before {
-    background:
-      linear-gradient(115deg, #0f1929ed, #171b2be0 55%, #272033e6),
-      url("/reading-pavilion.webp") center/cover;
-  }
   .study-page,
   .st-dialog {
     --st-ink: var(--ink);
@@ -73,22 +58,6 @@
     --st-line: var(--line);
     --st-blue: var(--accent);
     --st-tint: var(--highlight);
-  }
-  .rail,
-  .overview-content,
-  .st-summary,
-  .modal,
-  .st-dialog {
-    background: var(--glass);
-  }
-  .overview {
-    border-color: #586076;
-    background-blend-mode: multiply;
-    background-color: #acb9cc;
-  }
-  .cover {
-    background-color: #bec2d3;
-    background-blend-mode: multiply;
   }
   .brand,
   .crumb strong,
@@ -109,6 +78,7 @@
   .save-status button {
     color: var(--accent);
   }
+  .save-status,
   .overview-kicker,
   .metric span,
   .progress-label b,
@@ -127,20 +97,20 @@
   .st-module-filters button[aria-pressed="true"],
   .st-active-edit {
     background: var(--highlight);
-    color: #eee7ff;
+    color: var(--ink);
     box-shadow: none;
   }
   .primary,
   .st-btn.st-primary,
   .imp-create {
-    background: #c6b8ed;
-    color: #231e32;
-    border-color: #dbccff;
+    background: var(--accent);
+    color: var(--surface);
+    border-color: var(--accent);
   }
   .primary:hover,
   .st-btn.st-primary:hover,
   .imp-create:hover {
-    background: #d6c8f7;
+    background: #f2d6ad;
   }
   .secondary,
   .browse,
@@ -160,8 +130,8 @@
     border-color: var(--line);
   }
   .st-btn.st-primary {
-    background: #c6b8ed;
-    color: #231e32;
+    background: var(--accent);
+    color: var(--surface);
   }
   .nav-link:hover,
   .quick button:hover,
@@ -172,7 +142,7 @@
   .st-section-link:hover,
   .st-phase-name:hover,
   .icon:hover {
-    background: #394158;
+    background: var(--highlight);
     color: var(--ink);
   }
   .st-danger,
@@ -186,14 +156,14 @@
   }
   .bar,
   .st-summary .st-track {
-    background: #424a60;
+    background: var(--line);
   }
   .bar i,
   .st-summary .st-track i {
-    background: linear-gradient(90deg, #a69ad5, #d6c3f5);
+    background: var(--accent);
   }
   .st-check input:checked + span {
-    color: #201c2a;
+    color: var(--surface);
   }
   .st-icon.st-starred {
     color: #efc678;
@@ -217,7 +187,7 @@
     ) {
     background: var(--field);
     color: var(--ink);
-    border-color: #65718c;
+    border-color: var(--line);
   }
   .st-filter select {
     border: 0;
@@ -239,14 +209,5 @@
   .st-summary dl > div,
   .metric {
     border-color: var(--line);
-  }
-  .st-sheet,
-  .st-rail,
-  .imp-source,
-  .imp-preview {
-    background-color: transparent;
-  }
-  @media (prefers-reduced-transparency: reduce) {
-    --glass: #242c40;
   }
 }

@@ -5,10 +5,9 @@ import {
   Terminal,
   ChartNoAxesColumnIncreasing,
   Notebook,
-  ArrowUpRight,
   Layers3,
+  ArrowUpRight,
   MoreHorizontal,
-  BookOpen,
 } from "lucide-react";
 import type { Tracker } from "./model";
 import { progress } from "./model";
@@ -71,49 +70,42 @@ export function Card({
         : theme === "data"
           ? ChartNoAxesColumnIncreasing
           : Notebook;
+  const sections = t.phases.flatMap((phase) => phase.sections);
+  const resume =
+    sections.find((section) => section.id === t.lastSection) ?? sections[0];
   return (
-    <article className={"tracker-card " + theme}>
-      <div
-        className="cover"
-        style={{ backgroundImage: "url(/" + theme + ".png)" }}
-      >
-        <div className="discipline">
-          <Icon size={16} />
-          {theme === "java"
-            ? "DEVELOPMENT"
-            : theme === "data"
-              ? "ANALYTICS"
-              : "STUDY NOTES"}
+    <article className={"tracker-row " + theme}>
+      <div className="tracker-info">
+        <span className="subject-icon">
+          <Icon size={18} />
+        </span>
+        <div className="tracker-name">
+          <h3>{t.title}</h3>
+          <div className="tracker-meta">
+            <span>
+              {t.phases.length} {t.phases.length === 1 ? "phase" : "phases"}
+            </span>
+            <span>
+              {total} {total === 1 ? "topic" : "topics"}
+            </span>
+          </div>
         </div>
       </div>
-      <div className="card-body">
-        <div className="card-heading">
-          <h3 className="min-w-0 wrap-anywhere">{t.title}</h3>
-          {menu && (
-            <button
-              className="icon"
-              aria-label={"Options for " + t.title}
-              onClick={menu}
-            >
-              <MoreHorizontal size={20} />
-            </button>
-          )}
-        </div>
-        <div className="meta">
-          <Layers3 size={14} />
-          {t.phases.length} phases<span>·</span>
-          {total} topics
-        </div>
-        {!isTemplate && (
-          <>
-            <div className="progress-label">
+      {!isTemplate && (
+        <>
+          <div className="resume-section">
+            <small>Study section</small>
+            <span>{resume?.title || "No sections yet"}</span>
+          </div>
+          <div className="tracker-progress">
+            <div>
               <span>
                 {done} of {total} completed
               </span>
               <b>{percent}%</b>
             </div>
             <div
-              className="bar"
+              className="progress-track"
               role="progressbar"
               aria-label={t.title + " progress"}
               aria-valuemin={0}
@@ -122,14 +114,23 @@ export function Card({
             >
               <i style={{ width: percent + "%" }} />
             </div>
-          </>
-        )}
-        <button className="card-action" onClick={open}>
-          {isTemplate ? <Layers3 size={16} /> : <BookOpen size={16} />}{" "}
-          {isTemplate ? "Use template" : "Continue"}
-          <ArrowUpRight size={15} />
+          </div>
+        </>
+      )}
+      <button className="row-action" onClick={open}>
+        {isTemplate && <Layers3 size={14} />}
+        {isTemplate ? "Use template" : "Continue"}
+        <ArrowUpRight size={16} />
+      </button>
+      {menu && (
+        <button
+          className="icon row-menu"
+          aria-label={"Options for " + t.title}
+          onClick={menu}
+        >
+          <MoreHorizontal size={17} />
         </button>
-      </div>
+      )}
     </article>
   );
 }

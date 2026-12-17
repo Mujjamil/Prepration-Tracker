@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 545 40" fill="none" stroke="black" stroke-width="2.7" stroke-linejoin="round">
+  <defs>
+    <path id="a" d="M0 36 14 4 28 36 M10 26H18"/>
+    <path id="l" d="M0 4V36H22"/>
+  </defs>
+  <path d="M3 25a11 11 0 0 0 22 0V4"/>
+  <use href="#a" x="39"/>
+  <path d="M78 4 92 36 106 4"/>
+  <use href="#a" x="117"/>
+  <path d="M179 4H201 M179 36V19H199"/>
+  <path d="M218 4V24a12 12 0 0 0 24 0V4"/>
+  <use href="#l" x="261"/>
+  <use href="#l" x="300"/>
+  <path d="M378 9C373 1 358 3 356 12Q355 16 359 18 M366 20C389 22 376 45 355 32"/>
+  <path d="M394 4H422 M408 10V36"/>
+  <use href="#a" x="432"/>
+  <path d="M501 9a16 16 0 1 0 0 22"/>
+  <path d="M519 4V36 M542 4 526 20 542 36"/>
+</svg>
