@@ -15,13 +15,36 @@ function readPreference(): Preference {
   return "system";
 }
 
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+let requestedTheme: "light" | "dark";
+
 function apply(preference: Preference) {
   const dark =
     preference === "dark" || (preference === "system" && systemDark.matches);
-  document.documentElement.dataset.theme = dark ? "dark" : "light";
-  document
-    .querySelector('meta[name="theme-color"]')
-    ?.setAttribute("content", dark ? "#10100f" : "#c3ddee");
+  const theme = dark ? "dark" : "light";
+  const root = document.documentElement;
+  requestedTheme = theme;
+  if (root.dataset.theme === theme) return;
+
+  const update = () => {
+    // A second selection can arrive while the browser captures the old view.
+    if (requestedTheme !== theme) return;
+    root.dataset.theme = theme;
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute("content", dark ? "#10100f" : "#c3ddee");
+  };
+
+  if (
+    root.dataset.theme &&
+    document.visibilityState === "visible" &&
+    !reducedMotion.matches &&
+    document.startViewTransition
+  ) {
+    document.startViewTransition(update);
+  } else {
+    update();
+  }
 }
 apply(readPreference());
 

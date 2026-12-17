@@ -32,3 +32,28 @@ test("appearance follows the system and remembers explicit choices", async ({
   await picker.selectOption("system");
   await expect(root).toHaveAttribute("data-theme", "dark");
 });
+
+test("theme changes crossfade in both directions and respect reduced motion", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: "no-preference" });
+  await page.goto("/");
+  const picker = page.getByRole("combobox", { name: "Appearance" });
+  const root = page.locator("html");
+  await page.evaluate(() => {
+    document.addEventListener("animationstart", (event) => {
+      if (event.pseudoElement === "::view-transition-new(root)") {
+        document.documentElement.dataset.fadeStarted = document.documentElement.dataset.theme;
+      }
+    });
+  });
+  for (const theme of ["dark", "light"]) {
+    await picker.selectOption(theme);
+    await expect(root).toHaveAttribute("data-fade-started", theme);
+    await page.evaluate(() => Promise.allSettled(
+      document.getAnimations().filter(a => a instanceof CSSAnimation && a.animationName.includes("view-transition")).map(a => a.finished)
+    ));
+  }
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await picker.selectOption("dark");
+  await expect(root).toHaveAttribute("data-theme", "dark");
+  await expect(root).toHaveAttribute("data-fade-started", "light");
+});

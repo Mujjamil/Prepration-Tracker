@@ -211,3 +211,11 @@
     border-color: var(--line);
   }
 }
+
+/* Crossfade the two rendered palettes, including the book artwork. */
+::view-transition-group(root),
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 280ms;
+  animation-timing-function: ease-in-out;
+}
