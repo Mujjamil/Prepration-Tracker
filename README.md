@@ -48,6 +48,21 @@ For local study, Vite is the only server you start. For accounts, the browser co
 5. Run `cp .env.example .env.local`. From the project's **Connect** dialog, copy the Project URL into `VITE_SUPABASE_URL` and the publishable key into `VITE_SUPABASE_PUBLISHABLE_KEY`. Use only the public browser key. Keep the service-role and secret keys outside the frontend.
 6. Restart the Vite command above. Choose **Create an account**, confirm your email, and sign in. Create your first private tracker on **My Trackers**. Local demo data and account data have separate storage.
 
+### Optional private study room
+
+After setting up accounts, run [the room migration](supabase/migrations/202612180001_room.sql) once in the Supabase SQL Editor. It expects pgcrypto in the extensions schema. Keep `prep_private` outside the Data API. The room starts locked to everyone. Copy both confirmed account UUIDs from **Authentication → Users**, replace both placeholders, and run this once in SQL Editor.
+
+```sql
+insert into prep_private.members (seat, account)
+values (1, 'YOUR-ACCOUNT-UUID'), (2, 'PARTNER-ACCOUNT-UUID');
+```
+
+Deploy the updated app with the same Supabase project. In the signed-in workspace, tap the monitor, sun or moon beside the appearance selector three times within 2.5 seconds, then enter the shared four-digit code. Five failed attempts pause access for five minutes. Each account can have one open session. Closing the dialog, switching tabs, or reaching the one-hour session limit locks it. The small dot checks for unread messages every 20 seconds while the workspace is visible. There are no sounds or push alerts.
+
+The room displays the newest 100 messages and checks for updates every three seconds. Messages remain in the database and are readable by the database administrator. Before replacing either member, remove the previous history and invalidate existing sessions to keep earlier conversations private.
+
+For local testing without Supabase, Vite provides a temporary localhost room for two open windows. Anyone on this computer who knows the passcode can access the preview. It keeps the latest 100 messages in memory until the dev server restarts.
+
 ### Password reset emails
 
 In Supabase **Authentication → URL Configuration → Redirect URLs**, add the exact reset URL for each site you use, such as `http://127.0.0.1:5173/reset-password` locally and `https://your-project.vercel.app/reset-password` in production. Keep the reset email template linked to `{{ .ConfirmationURL }}`. From the sign-in screen choose **Forgot password?**, enter your tracker account email, then open the newest reset link, enter your new password twice, and save.

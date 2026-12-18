@@ -1,3 +1,4 @@
+import Room from "./Room";
 import { useEffect, useState } from "react";
 import { Monitor, Moon, Sun } from "lucide-react";
 
@@ -48,7 +49,7 @@ function apply(preference: Preference) {
 }
 apply(readPreference());
 
-export default function ThemePicker() {
+export default function ThemePicker({ signedIn }: { signedIn: boolean }) {
   const [preference, setPreference] = useState(readPreference);
   useEffect(() => {
     const update = () => apply(preference);
@@ -67,8 +68,10 @@ export default function ThemePicker() {
   const Icon =
     preference === "system" ? Monitor : preference === "dark" ? Moon : Sun;
   return (
-    <label className="appearance" title="Appearance">
-      <Icon aria-hidden="true" size={16} />
+    <div className="appearance" title="Appearance">
+      <Room signedIn={signedIn}>
+        <Icon aria-hidden="true" size={16} />
+      </Room>
       <select
         aria-label="Appearance"
         value={preference}
@@ -86,6 +89,6 @@ export default function ThemePicker() {
         <option value="light">Light</option>
         <option value="dark">Dark</option>
       </select>
-    </label>
+    </div>
   );
 }

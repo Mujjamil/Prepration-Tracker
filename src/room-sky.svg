@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 144" width="520" height="144">
+ <defs>
+  <linearGradient id="sky" x2=".15" y2="1"><stop stop-color="#272449"/><stop offset=".52" stop-color="#7669ad"/><stop offset=".84" stop-color="#eba8b4"/><stop offset="1" stop-color="#ffdaaa"/></linearGradient>
+  <radialGradient id="halo"><stop stop-color="#fff1c4" stop-opacity=".7"/><stop offset="1" stop-color="#ffbca5" stop-opacity="0"/></radialGradient>
+  <linearGradient id="lake" x2="0" y2="1"><stop stop-color="#ffd2bd"/><stop offset="1" stop-color="#7068a0"/></linearGradient>
+  <path id="spark" d="M0-5Q.4-.4 4 0Q.4.4 0 5Q-.4.4-4 0Q-.4-.4 0-5" fill="#fff5db"/>
+  <path id="pine" d="M0 0l-4-1 2-1-4 1 4-8-3 1 4-8-2 1 3-11 3 11-2-1 4 8-3-1 4 8z"/>
+  <g id="grove"><use href="#pine"/><use href="#pine" transform="translate(6 2) scale(.75)"/><use href="#pine" transform="translate(11 1) scale(1.3)"/><use href="#pine" x="17" y="3"/></g>
+ </defs>
+ <path fill="url(#sky)" d="M0 0h520v144H0z"/>
+ <circle cx="373" cy="68" r="82" fill="url(#halo)"/>
+ <circle cx="373" cy="68" r="23" fill="#fff3cf"/>
+ <g fill="#fff5dc"><circle cx="29" cy="35" r="1"/><circle cx="79" cy="21" r=".8"/><circle cx="143" cy="56" r="1"/><circle cx="223" cy="20" r="1"/><circle cx="241" cy="76" r=".8"/><circle cx="278" cy="47" r="1"/><circle cx="353" cy="14" r=".9"/><circle cx="405" cy="40" r="1"/><circle cx="465" cy="23" r="1"/><circle cx="491" cy="50" r=".8"/></g>
+ <use href="#spark" x="126" y="25"/><use href="#spark" x="312" y="34"/><use href="#spark" x="429" y="56"/><use href="#spark" x="189" y="69"/>
+ <path fill="#a180a3" d="M0 120L80 81 140 101 210 86 237 91 265 81 298 99 331 92 368 108 401 95 420 96 488 70 520 80V144H0"/>
+ <path fill="#71649a" d="M0 70L52 64 143 111 192 95 247 103 283 99 357 117 406 103 448 82 475 85 520 66V144H0"/>
+ <path fill="url(#lake)" d="M0 115h520v29H0z"/>
+ <path stroke="#ffeccd" opacity=".85" d="M365 116h16m-13 2h8m-22 2h18m4 0h14m-25 3h15m-27 3h25m-8 4h20m-38 4h23m-31 5h18"/>
+ <path fill="#494576" d="M0 62Q70 76 114 94T212 109L318 121H0M520 87L455 101 397 119H520"/>
+ <g fill="#282849"><path d="M0 77Q68 82 129 117L245 132 289 144H0M520 94L477 110 443 125 410 130 392 144H520"/>
+ <use href="#grove" transform="translate(3 88) scale(1.5)"/><use href="#grove" x="31" y="93"/><use href="#grove" transform="translate(54 103) scale(1.2)"/><use href="#grove" transform="translate(79 107) scale(.7)"/><use href="#grove" transform="translate(94 116) scale(.95)"/><use href="#grove" transform="translate(117 121) scale(.52)"/><use href="#grove" transform="translate(449 126) scale(.65)"/><use href="#grove" x="466" y="120"/><use href="#grove" transform="translate(493 112) scale(1.55)"/></g>
+</svg>

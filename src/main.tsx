@@ -439,7 +439,7 @@ function App() {
             {menuItem("templates", "Templates", Layers3)}
           </nav>
           <div className="header-tools">
-            <ThemePicker />
+            <ThemePicker key={user?.id} signedIn={!!user && !recovering && !shareToken} />
           </div>
         </header>
         <div className="workspace">
