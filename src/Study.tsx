@@ -596,6 +596,11 @@ export default function Study({
     </button>
   );
 
+  const title = tracker.title.trim();
+  const titleClass = title.toLowerCase() === "java full stack"
+    ? "st-java-heading"
+    : title.length > 42 ? "st-long-heading" : undefined;
+
   return (
     <div className="study-page" ref={contentRef}>
       <button className="st-back" onClick={onBack}>
@@ -617,7 +622,7 @@ export default function Study({
               />
             </label>
           ) : (
-            <h1 className={tracker.title.trim().toLowerCase() === "java full stack" ? "st-java-heading" : undefined}>
+            <h1 className={titleClass}>
               {tracker.title}
             </h1>
           )}

@@ -48,6 +48,7 @@ import Study from "./Study";
 import Import from "./Import";
 import "./style.css";
 import "@fontsource-variable/inter";
+import "@fontsource/montserrat/latin-500.css";
 import "./appearance.css";
 import "./workspace.css";
 import ThemePicker from "./ThemePicker";
