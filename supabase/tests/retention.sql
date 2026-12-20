@@ -1,4 +1,18 @@
 begin;
+-- Guard against unqualified writes rejected by the Supabase API's safeupdate module.
+do $$
+declare body text;
+begin
+  for body in select prosrc from pg_proc where oid in (
+    'public.prep_room(text,text,uuid,text,bigint)'::regprocedure,
+    'prep_private.expire_chat()'::regprocedure
+  ) loop
+    assert not exists (
+      select from regexp_split_to_table(body, ';') stmt
+      where stmt ~* '(delete from|update) prep_private[.]' and stmt !~* ' where '
+    ), 'Unscoped chat history write';
+  end loop;
+end $$;
 insert into auth.users(id) values ('10000000-0000-0000-0000-000000000001'), ('10000000-0000-0000-0000-000000000002');
 insert into prep_private.members(seat,account,ticket,expires) values
  (1,'10000000-0000-0000-0000-000000000001',gen_random_uuid(),now()+interval '1 hour'),

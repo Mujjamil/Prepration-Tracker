@@ -67,7 +67,7 @@ To enable photos, run [the image migration](supabase/migrations/202612200002_ima
 
 The room stores documents in the private PostgreSQL schema. Each document can be up to 5 MiB. The room accepts up to 100 MiB of file data or 1,000 files, whichever comes first. Files count toward database usage. The list contains only metadata. Downloading requires an active room session. Files remain until their associated message or uploader account is deleted.
 
-After the image migration, apply [chat retention](supabase/migrations/202612200003_retention.sql) and then [the scheduled cleanup](supabase/migrations/202612200004_retention_cron.sql) once. Cleanup runs on room requests and every minute via pg_cron, even when both people are offline.
+After the image migration, apply [chat retention](supabase/migrations/202612200003_retention.sql), [the scheduled cleanup](supabase/migrations/202612200004_retention_cron.sql) and [the safeupdate fix](supabase/migrations/202612200005_scoped_retention.sql) once in that order. Cleanup runs on room requests and every minute via pg_cron, even when both people are offline.
 
 Either member can use the timer in the room header. Keep until cleared is the default. After 24 hours deletes each message and its files based on its original send time, including existing messages already that old. Clear chat now removes the entire history for both people after confirmation and leaves the timer setting unchanged. Neither action removes downloaded copies.
 
