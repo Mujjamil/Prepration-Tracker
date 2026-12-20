@@ -1,9 +1,12 @@
+import { validDocument, type RoomDocument } from "./src/documents";
 import type { Plugin } from "vite";
 
 // Loopback-only preview. No accounts or durable storage in the Vite demo.
 export function localRoom(): Plugin {
   const history: { id: number; author: string; sent: string; body: string }[] =
     [];
+  const files = new Map<number, RoomDocument & { content: string }>();
+  let used = 0;
   const sessions = new Map<string, { token: string; until: number }>();
   let failures = 0,
     retry = 0,
@@ -15,6 +18,9 @@ export function localRoom(): Plugin {
     token,
     message,
     through_id,
+    filename,
+    content,
+    document_id,
   }: Record<string, string>) {
     if (typeof client !== "string" || client.length !== 36)
       return { status: "denied" };
@@ -58,6 +64,39 @@ export function localRoom(): Plugin {
     const session = sessions.get(client);
     if (!session || token !== session.token || session.until <= Date.now())
       return { status: "locked" };
+    if (action === "documents")
+      return {
+        documents: [...files.values()]
+          .reverse()
+          .filter((f) => f.id > Number(document_id || 0))
+          .map(({ id, name, size }) => ({ id, name, size })),
+      };
+    if (action === "download")
+      return { content: files.get(Number(document_id))?.content };
+    if (action === "upload") {
+      if (
+        typeof content !== "string" ||
+        typeof filename !== "string" ||
+        typeof message !== "string" ||
+        message.length > 2000
+      )
+        return { status: "invalid" };
+      const size = atob(content).length;
+      if (!validDocument(filename, size)) return { status: "invalid" };
+      if (used + size > 104857600 || files.size >= 1000)
+        return { status: "full" };
+      used += size;
+      const id = ++sequence;
+      files.set(id, { id, name: filename, size, content });
+      history.push({
+        id,
+        author: client,
+        sent: new Date().toISOString(),
+        body: message.trim() || filename,
+      });
+      if (history.length > 100) history.shift();
+      return { id };
+    }
     if (action === "lock") {
       sessions.delete(client);
       return {};
@@ -110,7 +149,7 @@ export function localRoom(): Plugin {
           req.setEncoding("utf8");
           for await (const chunk of req) {
             body += chunk;
-            if (body.length > 16000) throw Error();
+            if (body.length > 7020000) throw Error();
           }
           const data = await run(JSON.parse(body));
           res

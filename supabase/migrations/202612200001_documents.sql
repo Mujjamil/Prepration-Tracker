@@ -1,0 +1,54 @@
+begin;
+create table prep_private.documents (
+  message_id bigint primary key references prep_private.messages(id) on delete cascade,
+  filename text not null,
+  payload bytea not null,
+  bytes integer generated always as (octet_length(payload)) stored,
+  check (octet_length(payload) between 1 and 5242880)
+);
+alter table prep_private.documents enable row level security;
+revoke all on prep_private.documents from public,anon,authenticated;
+
+create function public.prep_document(action text, token uuid, filename text default null,
+  content text default null, message text default '', document_id bigint default null)
+returns jsonb language plpgsql security definer set search_path='' as $$
+declare
+  me uuid := auth.uid();
+  raw_file bytea;
+  new_id bigint;
+begin
+  perform 1 from prep_private.members m where m.account=me and m.ticket=token and m.expires>now() for update;
+  if not found then return '{"status":"locked"}'; end if;
+  if action='download' then
+    select d.payload into raw_file from prep_private.documents d where d.message_id=document_id;
+    if not found then return '{"status":"missing"}'; end if;
+    return jsonb_build_object('content',encode(raw_file,'base64'));
+  elsif action='documents' then
+    return jsonb_build_object('documents',coalesce((
+      select jsonb_agg(jsonb_build_object('id',d.message_id,'name',d.filename,'size',d.bytes) order by d.message_id desc)
+      from prep_private.documents d where d.message_id>coalesce(document_id,0)
+    ),'[]'::jsonb));
+  end if;
+  if action is distinct from 'upload' or filename is null or length(filename)>180
+    or filename !~* '^[^/[:cntrl:]]+[.](pdf|doc|docx|xls|xlsx|ppt|pptx|odt|ods|odp|rtf|txt|md|csv)$'
+    or position(chr(92) in filename)>0 or filename ~ U&'[\202A-\202E\2066-\2069]'
+    or content is null or length(content)>6990508 or length(message)>2000
+  then return '{"status":"invalid"}'; end if;
+  begin
+    raw_file := decode(content,'base64');
+  exception when data_exception then return '{"status":"invalid"}';
+  end;
+  if octet_length(raw_file) not between 1 and 5242880 then return '{"status":"invalid"}'; end if;
+  -- Serialize the shared quota check and message insert across both seats.
+  perform 1 from prep_private.settings for update;
+  if (select coalesce(sum(bytes),0) + octet_length(raw_file)>104857600 or count(*)>=1000 from prep_private.documents)
+    then return '{"status":"full"}'; end if;
+  insert into prep_private.messages(author,body) values(me,coalesce(nullif(btrim(message),''),filename)) returning id into new_id;
+  insert into prep_private.documents(message_id,filename,payload) values(new_id,filename,raw_file);
+  return jsonb_build_object('id',new_id);
+end;
+$$;
+revoke all on function public.prep_document from public,anon,authenticated;
+grant execute on function public.prep_document to authenticated;
+notify pgrst,'reload schema';
+commit;

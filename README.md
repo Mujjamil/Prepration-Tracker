@@ -61,6 +61,10 @@ Deploy the updated app with the same Supabase project. In the signed-in workspac
 
 The room displays the newest 100 messages and checks for updates every three seconds. Messages remain in the database and are readable by the database administrator. Before replacing either member, remove the previous history and invalidate existing sessions to keep earlier conversations private.
 
+For document sharing, run [the document migration](supabase/migrations/202612200001_documents.sql) once after the room migration. Use the paperclip to choose a document and add an optional caption. Tap the document in chat to download it, or open the folder in the header to find older files. Supported extensions are PDF, DOC, DOCX, XLS, XLSX, PPT, PPTX, ODT, ODS, ODP, RTF, TXT, MD and CSV. File types are checked by extension only. Open files only from someone you trust.
+
+The room stores documents in the private PostgreSQL schema. Each document can be up to 5 MiB. The room accepts up to 100 MiB of file data or 1,000 files, whichever comes first. Files count toward database usage. The list contains only metadata. Downloading requires an active room session. Files remain until their associated message or uploader account is deleted.
+
 For local testing without Supabase, Vite provides a temporary localhost room for two open windows. Anyone on this computer who knows the passcode can access the preview. It keeps the latest 100 messages in memory until the dev server restarts.
 
 ### Password reset emails
