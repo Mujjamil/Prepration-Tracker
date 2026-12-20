@@ -526,3 +526,146 @@ body:has(.prep-room[open]) {
     }
   }
 }
+.room-field .photo-attach {
+  margin-right: -6px;
+}
+.room-draft-photo {
+  width: 54px;
+  height: 54px;
+  object-fit: cover;
+  border-radius: 10px;
+}
+.room-photo {
+  width: min(238px, 54vw);
+  height: min(180px, 40vw);
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  background: #11112619;
+  overflow: hidden;
+  margin: 2px 0 5px;
+}
+.room-photo > button {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  cursor: zoom-in;
+  overflow: hidden;
+}
+.room-photo > button img {
+  width: 100%;
+  height: min(180px, 40vw);
+  object-fit: contain;
+}
+dialog.photo-viewer {
+  margin: auto;
+  padding: 0;
+  max-width: 94vw;
+  max-height: 94dvh;
+  background: #181725;
+  color: white;
+  border: none;
+  border-radius: 16px;
+  overflow: auto;
+}
+.photo-viewer::backdrop {
+  background: #100d1ee6;
+}
+.photo-viewer img {
+  width: min(92vw, 1000px);
+  height: min(74dvh, 820px);
+  object-fit: contain;
+  background: #0b0a11;
+}
+.photo-viewer > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+}
+.photo-viewer b {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 500;
+}
+.photo-viewer :is(button, a) {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #ffffff15;
+  color: white;
+}
+.room-cover button.room-clock {
+  right: 98px;
+}
+.room-clock[aria-expanded="true"] {
+  background: #ffffff40;
+}
+.room-settings {
+  padding: 22px 18px;
+}
+.room-settings h3 {
+  font-size: 19px;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}
+.prep-room .room-settings p {
+  font-size: 14px;
+  line-height: 1.55;
+  padding: 6px 0 16px;
+  color: var(--sub);
+}
+.room-settings button {
+  width: 100%;
+  min-height: 46px;
+  font-weight: 550;
+  font-size: 14px;
+}
+.prep-room .retention-option {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  text-align: left;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  padding: 14px 16px;
+  background: var(--paper);
+  margin-bottom: 9px;
+}
+.retention-option span {
+  flex: 1;
+}
+.retention-option[aria-pressed="true"] {
+  color: var(--violet);
+  border-color: currentColor;
+}
+.room-settings .clear-now {
+  color: #b32846;
+  margin-top: 8px;
+}
+[data-theme="dark"] .room-settings .clear-now {
+  color: #ff9dad;
+}
+.room-settings .danger-confirm {
+  color: white;
+  background: #b32846;
+  border-radius: 14px;
+}
+@media (max-width: 350px) {
+  .room-cover button.room-clock {
+    right: 88px;
+  }
+  .room-cover button.room-library {
+    right: 50px;
+  }
+  .chatting .room-cover {
+    padding-left: 12px;
+  }
+  .room-cover h2 {
+    font-size: 19px;
+  }
+}

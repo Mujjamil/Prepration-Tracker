@@ -1,10 +1,11 @@
 import { expect, test } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 
-test("two members can share and download documents", async ({
+test("two members can share and download documents and images", async ({
   browser,
   baseURL,
 }) => {
+  test.setTimeout(50000);
   const sender = await browser.newPage({
     baseURL,
     viewport: { width: 375, height: 760 },
@@ -55,10 +56,81 @@ test("two members can share and download documents", async ({
     expect((await readFile(await saved.path())).equals(f.buffer)).toBe(true);
   }
   await expect(sender.locator(".room-history")).toContainText("For tomorrow");
+  const photo = {
+    name: "Diagram.PNG",
+    mimeType: "image/png",
+    buffer: await readFile("public/orbit.png"),
+  };
+  const imagePicker = sender.getByLabel("Choose image");
+  await imagePicker.setInputFiles({
+    ...photo,
+    buffer: Buffer.from("invalid image"),
+  });
+  await expect(sender.getByRole("alert")).toContainText("couldn’t be read");
+  const selection = sender.waitForEvent("filechooser");
+  await sender.getByLabel("Attach image").click();
+  await (await selection).setFiles(photo);
+  await expect(sender.getByAltText("Selected image")).toBeVisible();
+  await sender
+    .getByLabel("Message", { exact: true })
+    .fill("Diagram for revision");
+  await sender.getByLabel("Send", { exact: true }).click();
+  await recipient
+    .getByRole("button", { name: "View Diagram.PNG" })
+    .click({ timeout: 9000 });
+  const viewer = recipient.getByRole("dialog", { name: "Image preview" });
+  await expect(viewer.getByAltText(photo.name)).toBeVisible();
+  const savedImage = recipient.waitForEvent("download");
+  await viewer.getByLabel("Save Diagram.PNG").click();
+  expect(
+    (await readFile(await (await savedImage).path())).equals(photo.buffer),
+  ).toBe(true);
+  await viewer.getByLabel("Close image").click();
+  await expect(
+    recipient.getByText("Diagram for revision", { exact: false }),
+  ).toBeVisible();
+  await expect(
+    sender.getByRole("button", { name: "View Diagram.PNG" }),
+  ).toBeVisible();
   await sender.screenshot({ path: test.info().outputPath("files.png") });
   await recipient.getByLabel("Shared documents").click();
-  await expect(recipient.locator(".room-files .room-file")).toHaveCount(2);
+  await expect(recipient.locator(".room-files .room-file")).toHaveCount(3);
   await recipient.getByText("Back to chat").click();
+  const timer = (page: typeof sender) =>
+    page.getByLabel("Chat history settings");
+  await timer(sender).click();
+  await expect(
+    sender.getByRole("button", { name: "Keep until cleared" }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await sender.screenshot({ path: test.info().outputPath("history.png") });
+  await sender.getByText("After 24 hours", { exact: true }).click();
+  await sender.getByText("Enable 24-hour deletion").click();
+  await expect(recipient.getByText("24h auto-delete")).toBeVisible({
+    timeout: 7000,
+  });
+  await timer(recipient).click();
+  await recipient.getByText("Keep until cleared", { exact: true }).click();
+  await recipient.getByText("Keep messages", { exact: true }).click();
+  await expect(sender.getByText("24h auto-delete")).toBeHidden({
+    timeout: 7000,
+  });
+  await timer(sender).click();
+  await sender.getByText("Clear chat now", { exact: true }).click();
+  await sender.getByText("Cancel", { exact: true }).click();
+  await sender.getByText("Back to chat").click();
+  await expect(
+    sender.getByRole("button", { name: "View Diagram.PNG" }),
+  ).toBeVisible();
+  await recipient.getByLabel("Shared documents").click();
+  await timer(sender).click();
+  await sender.getByText("Clear chat now", { exact: true }).click();
+  await sender.getByText("Clear for both", { exact: true }).click();
+  await expect(sender.locator(".room-line")).toHaveCount(0);
+  await expect(recipient.getByText("No files shared yet.")).toBeVisible({
+    timeout: 7000,
+  });
+  await recipient.getByText("Back to chat").click();
+  await expect(recipient.locator(".room-line")).toHaveCount(0);
   for (const p of [sender, recipient]) {
     await p.getByLabel("Close room").click();
     await p.close();

@@ -22,6 +22,13 @@ begin
  assert public.prep_document('documents',b)#>>'{documents,0,name}'='book.pdf';
  assert public.prep_document('documents',b,document_id=>msg)->'documents'='[]'::jsonb;
  assert public.prep_document('download',b,document_id=>msg)->>'content'='YQ==';
+ assert public.prep_document('upload',b,'bad.jpg','YQ==')->>'status'='invalid';
+ assert public.prep_document('upload',b,'bad.svg','YQ==')->>'status'='invalid';
+ msg := (public.prep_document('upload',b,'Notes.PNG','iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=','Diagram')->>'id')::bigint;
+ assert msg is not null;
+ perform set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000001',true);
+ assert public.prep_document('download',a,document_id=>msg)->>'content' like 'iVBORw0KGgo%';
+ perform set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000002',true);
  perform public.prep_room('lock',token=>b);
  assert public.prep_document('download',b,document_id=>msg)->>'status'='locked';
  perform set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000003',true);

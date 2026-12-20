@@ -2,7 +2,12 @@ import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import {
   LockKeyhole,
+  Timer,
+  Infinity as InfinityIcon,
+  Check,
+  Trash2,
   Paperclip,
+  Image as PhotoIcon,
   Download,
   FileText,
   FolderOpen,
@@ -17,6 +22,9 @@ import { cloud } from "./storage";
 import "./room.css";
 import {
   acceptedDocuments,
+  acceptedImages,
+  imageType,
+  matchesImage,
   validDocument,
   documentLimit,
   type RoomDocument,
@@ -31,10 +39,132 @@ function encodeFile(file: File) {
   });
 }
 
+function PhotoDraft({ file }: { file: File }) {
+  const [src, setSrc] = useState("");
+  useEffect(() => {
+    const url = URL.createObjectURL(file);
+    setSrc(url);
+    return () => URL.revokeObjectURL(url);
+  }, [file]);
+  return src ? (
+    <img className="room-draft-photo" src={src} alt="Selected image" />
+  ) : null;
+}
+
+function ChatPhoto({
+  doc,
+  token,
+  close,
+}: {
+  doc: RoomDocument;
+  token: string;
+  close: () => void;
+}) {
+  const holder = useRef<HTMLDivElement>(null);
+  const viewer = useRef<HTMLDialogElement>(null);
+  const [src, setSrc] = useState("");
+  const [failed, setFailed] = useState(false);
+  const [attempt, retry] = useState(0);
+  useEffect(() => {
+    let stopped = false;
+    let url = "";
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      request("download", { token, document_id: doc.id })
+        .then((result) => {
+          if (stopped) return;
+          if (result.status === "locked") return close();
+          if (!result.content) throw Error();
+          const data = atob(result.content);
+          if (data.length !== doc.size || !matchesImage(doc.name, data))
+            throw Error();
+          const bytes = Uint8Array.from(data, (c) => c.charCodeAt(0));
+          url = URL.createObjectURL(
+            new Blob([bytes], { type: imageType(doc.name) }),
+          );
+          setSrc(url);
+        })
+        .catch(() => {
+          if (!stopped) setFailed(true);
+        });
+    });
+    observer.observe(holder.current!);
+    return () => {
+      stopped = true;
+      observer.disconnect();
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [doc.id, token, attempt]);
+  return (
+    <div ref={holder} className="room-photo">
+      {failed ? (
+        <button
+          type="button"
+          onClick={() => {
+            setSrc("");
+            setFailed(false);
+            retry((n) => n + 1);
+          }}
+        >
+          Retry image
+        </button>
+      ) : src ? (
+        <>
+          <button
+            type="button"
+            aria-label={"View " + doc.name}
+            onClick={() => viewer.current?.showModal()}
+          >
+            <img src={src} alt={doc.name} onError={() => setFailed(true)} />
+          </button>
+          <dialog
+            className="photo-viewer"
+            aria-label="Image preview"
+            ref={viewer}
+            onClick={(e) => {
+              if (e.target === viewer.current) viewer.current.close();
+            }}
+          >
+            <img src={src} alt={doc.name} />
+            <div>
+              <b dir="auto">{doc.name}</b>
+              <a aria-label={"Save " + doc.name} href={src} download={doc.name}>
+                <Download size={20} />
+              </a>
+              <button
+                type="button"
+                aria-label="Close image"
+                onClick={() => viewer.current?.close()}
+              >
+                <X size={20} />
+              </button>
+            </div>
+          </dialog>
+        </>
+      ) : (
+        <LoaderCircle
+          className="file-spin"
+          size={18}
+          aria-label="Loading image"
+        />
+      )}
+    </div>
+  );
+}
+
 function FileInfo({ file }: { file: Pick<RoomDocument, "name" | "size"> }) {
   return (
     <>
-      <FileText size={21} />
+      {imageType(file.name) ? (
+        file instanceof File ? (
+          <PhotoDraft file={file} />
+        ) : (
+          <PhotoIcon size={21} />
+        )
+      ) : (
+        <FileText size={21} />
+      )}
       <span>
         <b dir="auto">{file.name}</b>
         <small>
@@ -51,6 +181,8 @@ function FileInfo({ file }: { file: Pick<RoomDocument, "name" | "size"> }) {
 type Message = { id: number; mine: boolean; body: string; sent: string };
 type Result = {
   status?: string;
+  autoDelete?: boolean;
+  clearVersion?: number;
   token?: string;
   messages?: Message[];
   unread?: boolean;
@@ -152,6 +284,119 @@ export default function Room({
   );
 }
 
+type ClearAction = "clear_now" | "expire_24h" | "keep";
+const clearOptions = {
+  keep: {
+    title: "Keep until cleared",
+    detail:
+      "Keep remaining and new messages until either of you clears the chat.",
+    confirm: "Keep messages",
+  },
+  expire_24h: {
+    title: "After 24 hours",
+    detail:
+      "Each message and attachment disappears 24 hours after it was sent. Anything already 24 hours old will be permanently deleted now.",
+    confirm: "Enable 24-hour deletion",
+  },
+  clear_now: {
+    title: "Clear chat now",
+    detail:
+      "Permanently delete all messages, images and documents for both of you. This cannot be undone. The timer setting stays the same.",
+    confirm: "Clear for both",
+  },
+};
+
+function HistorySettings({
+  enabled,
+  busy,
+  apply,
+  back,
+}: {
+  enabled: boolean | null;
+  busy: boolean;
+  apply: (action: ClearAction) => void;
+  back: () => void;
+}) {
+  const [choice, setChoice] = useState<ClearAction | null>(null);
+  const option = choice && clearOptions[choice];
+  return (
+    <div className="room-history room-settings">
+      {choice && option ? (
+        <>
+          <h3>{option.title}?</h3>
+          <p>{option.detail}</p>
+          <p>
+            This affects both people. Copies already downloaded stay on your
+            devices.
+          </p>
+          <button
+            className={choice === "keep" ? "room-primary" : "danger-confirm"}
+            disabled={busy}
+            onClick={() => apply(choice)}
+          >
+            {busy ? "Saving…" : option.confirm}
+          </button>
+          <button
+            className="files-back"
+            disabled={busy}
+            onClick={() => setChoice(null)}
+          >
+            Cancel
+          </button>
+        </>
+      ) : (
+        <>
+          <h3>Chat history</h3>
+          <p>Either person can change this for both of you.</p>
+          {enabled === null ? (
+            <p>Waiting for the room settings…</p>
+          ) : (
+            <>
+              {(["keep", "expire_24h"] as const).map((action) => {
+                const active = enabled === (action === "expire_24h");
+                return (
+                  <button
+                    key={action}
+                    className="retention-option"
+                    aria-pressed={active}
+                    disabled={busy}
+                    onClick={() => {
+                      if (!active) setChoice(action);
+                    }}
+                  >
+                    {action === "keep" ? (
+                      <InfinityIcon size={19} />
+                    ) : (
+                      <Timer size={19} />
+                    )}
+                    <span>{clearOptions[action].title}</span>
+                    {active && <Check size={18} />}
+                  </button>
+                );
+              })}
+              <p>
+                {enabled
+                  ? "The timer starts when each message is sent."
+                  : "Messages and files stay until someone clears them."}
+              </p>
+              <button
+                className="retention-option clear-now"
+                disabled={busy}
+                onClick={() => setChoice("clear_now")}
+              >
+                <Trash2 size={18} /> Clear chat now
+              </button>
+            </>
+          )}
+          <button className="files-back" disabled={busy} onClick={back}>
+            Back to chat
+          </button>
+        </>
+      )}
+    </div>
+  );
+}
+
 function Panel({ signedIn, close }: { signedIn: boolean; close: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const log = useRef<HTMLDivElement>(null);
@@ -162,12 +407,44 @@ function Panel({ signedIn, close }: { signedIn: boolean; close: () => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [offline, setOffline] = useState(false);
+  const photoChooser = useRef<HTMLInputElement>(null);
   const chooser = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [files, setFiles] = useState<RoomDocument[]>([]);
+  const [settings, setSettings] = useState(false);
+  const [autoDelete, setAutoDelete] = useState<boolean | null>(null);
+  const [version, setVersion] = useState(0);
   const [library, setLibrary] = useState(false);
   const [downloading, setDownloading] = useState<number | null>(null);
   const [fileError, setFileError] = useState("");
+  function receive(result: Result) {
+    if (result.messages) setMessages(result.messages);
+    if (typeof result.autoDelete === "boolean")
+      setAutoDelete(result.autoDelete);
+    if (result.clearVersion !== undefined && version !== result.clearVersion) {
+      setFiles([]);
+      setVersion(result.clearVersion);
+      setFileError("");
+    }
+  }
+  async function changeHistory(action: ClearAction) {
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      const result = await request(action, { token: ticket.current });
+      if (result.status === "locked") return close();
+      if (!result.messages || result.autoDelete === undefined) throw Error();
+      receive(result);
+      setSettings(false);
+    } catch {
+      setError(
+        "Couldn’t confirm the change. Check the shared setting before retrying.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
   const unlocked = messages !== null;
   const latest = messages?.at(-1)?.id ?? 0;
 
@@ -200,7 +477,7 @@ function Panel({ signedIn, close }: { signedIn: boolean; close: () => void }) {
         });
         if (stopped) return;
         if (!result.messages) return close();
-        setMessages(result.messages);
+        receive(result);
         setOffline(false);
       } catch {
         if (!stopped) setOffline(true);
@@ -212,18 +489,18 @@ function Panel({ signedIn, close }: { signedIn: boolean; close: () => void }) {
       stopped = true;
       clearTimeout(timer);
     };
-  }, [unlocked, busy]);
+  }, [unlocked, busy, version]);
 
   useEffect(() => {
     const el = log.current;
-    if (!el || !latest || library) return;
+    if (!el || !latest || library || settings) return;
     el.scrollTop = el.scrollHeight;
     if (seen.current === latest) return;
     seen.current = latest;
     void request("sync", { token: ticket.current, through_id: latest }).catch(
       () => {},
     );
-  }, [latest, library, files]);
+  }, [latest, library, files, settings]);
 
   const newestFile = files[0]?.id ?? 0;
   useEffect(() => {
@@ -240,12 +517,14 @@ function Panel({ signedIn, close }: { signedIn: boolean; close: () => void }) {
       })
       .catch(() => {
         if (!stopped)
-          setFileError("Couldn’t load documents. Reopen the folder to retry.");
+          setFileError(
+            "Couldn’t load shared files. Reopen the folder to retry.",
+          );
       });
     return () => {
       stopped = true;
     };
-  }, [unlocked, latest, library]);
+  }, [unlocked, latest, library, version]);
 
   async function download(doc: RoomDocument) {
     if (downloading !== null) return;
@@ -274,7 +553,7 @@ function Panel({ signedIn, close }: { signedIn: boolean; close: () => void }) {
       link.remove();
       setTimeout(() => URL.revokeObjectURL(url), 60000);
     } catch {
-      setError("Couldn’t download the document. Please try again.");
+      setError("Couldn’t download the file. Please try again.");
     } finally {
       setDownloading(null);
     }
@@ -297,6 +576,45 @@ function Panel({ signedIn, close }: { signedIn: boolean; close: () => void }) {
         )}
       </button>
     );
+  }
+  async function chooseFile(field: HTMLInputElement) {
+    const selected = field.files?.[0];
+    field.value = "";
+    if (!selected) return;
+    setFile(null);
+    if (!validDocument(selected.name, selected.size)) {
+      setError(
+        selected.size > documentLimit
+          ? "Choose a file up to 5 MB."
+          : !selected.size
+            ? "This file is empty."
+            : "Choose a supported document or a JPG, PNG, WebP or GIF with a short filename.",
+      );
+      return;
+    }
+    if (imageType(selected.name)) {
+      setBusy(true);
+      const url = URL.createObjectURL(selected);
+      try {
+        const img = new Image();
+        img.src = url;
+        await img.decode();
+        const header = String.fromCharCode(
+          ...new Uint8Array(await selected.slice(0, 12).arrayBuffer()),
+        );
+        if (!matchesImage(selected.name, header)) throw Error();
+      } catch {
+        setError(
+          "This image couldn’t be read. Choose a valid JPG, PNG, WebP or GIF.",
+        );
+        return;
+      } finally {
+        URL.revokeObjectURL(url);
+        setBusy(false);
+      }
+    }
+    setError("");
+    setFile(selected);
   }
   async function submit() {
     if (busy || (!value.trim() && !file) || !signedIn) return;
@@ -329,10 +647,12 @@ function Panel({ signedIn, close }: { signedIn: boolean; close: () => void }) {
         });
         if (result.status === "locked") return close();
         if (result.status === "full")
-          return setError("Document storage is full (100 MB or 1,000 files).");
+          return setError(
+            "Attachment storage is full (100 MB or 1,000 files).",
+          );
         if (!result.id)
           return setError(
-            "Couldn’t send this document. Check its format and size.",
+            "Couldn’t send this file. Check its format and size.",
           );
         setFile(null);
         setValue("");
@@ -343,7 +663,7 @@ function Panel({ signedIn, close }: { signedIn: boolean; close: () => void }) {
           through_id: seen.current,
         });
         if (!result.messages) return close();
-        setMessages(result.messages);
+        receive(result);
         setValue("");
       }
     } catch {
@@ -385,7 +705,10 @@ function Panel({ signedIn, close }: { signedIn: boolean; close: () => void }) {
       ref={dialog}
       className={unlocked ? "prep-room chatting" : "prep-room"}
       onCancel={(e) => {
-        if (library) {
+        if (settings) {
+          e.preventDefault();
+          if (!busy) setSettings(false);
+        } else if (library) {
           e.preventDefault();
           setLibrary(false);
         } else if (picking) {
@@ -412,18 +735,41 @@ function Panel({ signedIn, close }: { signedIn: boolean; close: () => void }) {
               <h2 id="room-title">Study chat</h2>
               <span>
                 <LockKeyhole size={12} />
-                {preview ? "Local preview" : "Private room"}
+                {autoDelete
+                  ? "24h auto-delete"
+                  : preview
+                    ? "Local preview"
+                    : "Private room"}
               </span>
             </div>
           )}
           {unlocked && (
             <button
+              type="button"
+              className="room-clock"
+              aria-label="Chat history settings"
+              aria-expanded={settings}
+              title="Chat history settings"
+              disabled={busy}
+              onClick={() => {
+                setSettings(!settings);
+                setPicking(false);
+                setLibrary(false);
+                setError("");
+              }}
+            >
+              <Timer size={18} />
+            </button>
+          )}
+          {unlocked && (
+            <button
               className="room-library"
               type="button"
-              aria-label="Shared documents"
+              aria-label="Shared documents and images"
               aria-expanded={library}
-              title="Shared documents"
+              title="Shared documents and images"
               onClick={() => {
+                setSettings(false);
                 setLibrary(!library);
                 setPicking(false);
               }}
@@ -448,21 +794,29 @@ function Panel({ signedIn, close }: { signedIn: boolean; close: () => void }) {
             </p>
           </div>
         )}
+        {settings && (
+          <HistorySettings
+            enabled={autoDelete}
+            busy={busy}
+            apply={changeHistory}
+            back={() => setSettings(false)}
+          />
+        )}
         {library && (
           <div className="room-history room-files">
-            <h3>Shared documents</h3>
+            <h3>Shared documents and images</h3>
             {fileError ? (
               <p>{fileError}</p>
             ) : files.length ? (
               files.map(fileButton)
             ) : (
-              <p>No documents shared yet.</p>
+              <p>No files shared yet.</p>
             )}
           </div>
         )}
         {messages && (
           <div
-            hidden={library}
+            hidden={library || settings}
             ref={log}
             className="room-history"
             role="log"
@@ -511,6 +865,13 @@ function Panel({ signedIn, close }: { signedIn: boolean; close: () => void }) {
                   {divider && <div className="room-day">{label}</div>}
                   <div className={m.mine ? "room-line mine" : "room-line"}>
                     <div dir="auto" className="room-bubble">
+                      {doc && imageType(doc.name) && (
+                        <ChatPhoto
+                          doc={doc}
+                          token={ticket.current}
+                          close={close}
+                        />
+                      )}
                       {doc && fileButton(doc)}
                       {doc?.name === m.body ? null : m.body}
                     </div>
@@ -537,7 +898,7 @@ function Panel({ signedIn, close }: { signedIn: boolean; close: () => void }) {
             Back to chat
           </button>
         )}
-        {signedIn && !library && (
+        {signedIn && !library && !settings && (
           <form
             className={unlocked ? "room-compose" : "room-unlock"}
             onSubmit={(e) => {
@@ -611,25 +972,30 @@ function Panel({ signedIn, close }: { signedIn: boolean; close: () => void }) {
                   ref={chooser}
                   accept={acceptedDocuments}
                   aria-label="Choose document"
-                  onChange={(e) => {
-                    const selected = e.currentTarget.files?.[0];
-                    e.currentTarget.value = "";
-                    if (!selected) return;
-                    if (!validDocument(selected.name, selected.size)) {
-                      setFile(null);
-                      return setError(
-                        selected.size > documentLimit
-                          ? "Choose a document up to 5 MB."
-                          : !selected.size
-                            ? "This file is empty."
-                            : "Choose a PDF, Word, spreadsheet, presentation or text file with a short filename.",
-                      );
-                    }
-                    setError("");
-                    setFile(selected);
-                  }}
+                  onChange={(e) => void chooseFile(e.currentTarget)}
+                />
+                <input
+                  hidden
+                  type="file"
+                  ref={photoChooser}
+                  accept={acceptedImages}
+                  aria-label="Choose image"
+                  onChange={(e) => void chooseFile(e.currentTarget)}
                 />
                 <div className="room-field">
+                  <button
+                    type="button"
+                    className="photo-attach"
+                    disabled={busy}
+                    aria-label="Attach image"
+                    title="Attach image (up to 5 MB)"
+                    onClick={() => {
+                      setPicking(false);
+                      photoChooser.current?.click();
+                    }}
+                  >
+                    <PhotoIcon size={20} />
+                  </button>
                   <button
                     type="button"
                     className="file-attach"
@@ -656,7 +1022,7 @@ function Panel({ signedIn, close }: { signedIn: boolean; close: () => void }) {
                   <textarea
                     ref={input}
                     rows={1}
-                    placeholder={file ? "Add a caption…" : "Write a message…"}
+                    placeholder={file ? "Add caption…" : "Message…"}
                     aria-label="Message"
                     maxLength={2000}
                     value={value}

@@ -63,7 +63,13 @@ The room displays the newest 100 messages and checks for updates every three sec
 
 For document sharing, run [the document migration](supabase/migrations/202612200001_documents.sql) once after the room migration. Use the paperclip to choose a document and add an optional caption. Tap the document in chat to download it, or open the folder in the header to find older files. Supported extensions are PDF, DOC, DOCX, XLS, XLSX, PPT, PPTX, ODT, ODS, ODP, RTF, TXT, MD and CSV. File types are checked by extension only. Open files only from someone you trust.
 
+To enable photos, run [the image migration](supabase/migrations/202612200002_images.sql) after the document migration. Use the photo button to select a JPG, PNG, WebP or GIF. Photos load as you scroll, and tapping a photo opens the larger view. Downloads preserve the original file including embedded metadata. Photos share the document limits.
+
 The room stores documents in the private PostgreSQL schema. Each document can be up to 5 MiB. The room accepts up to 100 MiB of file data or 1,000 files, whichever comes first. Files count toward database usage. The list contains only metadata. Downloading requires an active room session. Files remain until their associated message or uploader account is deleted.
+
+After the image migration, apply [chat retention](supabase/migrations/202612200003_retention.sql) and then [the scheduled cleanup](supabase/migrations/202612200004_retention_cron.sql) once. Cleanup runs on room requests and every minute via pg_cron, even when both people are offline.
+
+Either member can use the timer in the room header. Keep until cleared is the default. After 24 hours deletes each message and its files based on its original send time, including existing messages already that old. Clear chat now removes the entire history for both people after confirmation and leaves the timer setting unchanged. Neither action removes downloaded copies.
 
 For local testing without Supabase, Vite provides a temporary localhost room for two open windows. Anyone on this computer who knows the passcode can access the preview. It keeps the latest 100 messages in memory until the dev server restarts.
 
