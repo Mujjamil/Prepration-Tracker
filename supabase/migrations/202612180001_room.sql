@@ -76,4 +76,8 @@ end;
 $$;
 revoke all on function public.prep_room from public, anon, authenticated;
 grant execute on function public.prep_room to authenticated;
+alter table prep_private.members enable row level security;
+alter table prep_private.messages enable row level security;
+alter table prep_private.settings enable row level security;
+notify pgrst, 'reload schema';
 commit;

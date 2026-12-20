@@ -1,3 +1,4 @@
+import FullReview from "./FullReview";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import {
@@ -879,40 +880,43 @@ export default function Study({
           </label>
           {!edit && (
             <>
-              <div className="st-view-tabs" aria-label="Study views">
-                <button
-                  className={!revision && !modules ? "is-current" : ""}
-                  onClick={() => {
-                    setModules(false);
-                    setRevision(false);
-                    resetFilters();
-                  }}
-                  aria-pressed={!revision && !modules}
-                >
-                  <BookOpen size={16} /> Study
-                </button>
-                <button
-                  className={modules ? "is-current" : ""}
-                  aria-pressed={modules}
-                  onClick={() => {
-                    setModules(true);
-                    setRevision(false);
-                    resetFilters();
-                  }}
-                >
-                  <Layers size={15} /> Modules
-                </button>
-                <button
-                  className={revision ? "is-current" : ""}
-                  onClick={() => {
-                    setModules(false);
-                    setRevision(true);
-                    resetFilters();
-                  }}
-                  aria-pressed={revision}
-                >
-                  <RotateCw size={15} /> Revision <span>{flagged.length}</span>
-                </button>
+              <div className="study-views-row">
+                <div className="st-view-tabs" aria-label="Study views">
+                  <button
+                    className={!revision && !modules ? "is-current" : ""}
+                    onClick={() => {
+                      setModules(false);
+                      setRevision(false);
+                      resetFilters();
+                    }}
+                    aria-pressed={!revision && !modules}
+                  >
+                    <BookOpen size={16} /> Study
+                  </button>
+                  <button
+                    className={modules ? "is-current" : ""}
+                    aria-pressed={modules}
+                    onClick={() => {
+                      setModules(true);
+                      setRevision(false);
+                      resetFilters();
+                    }}
+                  >
+                    <Layers size={15} /> Modules
+                  </button>
+                  <button
+                    className={revision ? "is-current" : ""}
+                    onClick={() => {
+                      setModules(false);
+                      setRevision(true);
+                      resetFilters();
+                    }}
+                    aria-pressed={revision}
+                  >
+                    <RotateCw size={15} /> Revision <span>{flagged.length}</span>
+                  </button>
+                </div>
+                <FullReview tracker={tracker} />
               </div>
               <div className="st-find-row">
                 <div className="st-search">

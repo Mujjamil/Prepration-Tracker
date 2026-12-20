@@ -1,0 +1,296 @@
+.study-views-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.study-views-row .full-trigger {
+  color: var(--st-blue);
+  white-space: nowrap;
+}
+body:has(.full-review[open]) {
+  overflow: hidden;
+}
+dialog.full-review {
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: var(--surface, var(--field, #fff));
+  color: var(--st-ink);
+  overflow: hidden;
+}
+.full-review[open] {
+  display: flex;
+  flex-direction: column;
+}
+.full-review {
+  --rule: color-mix(in srgb, var(--st-line) 70%, transparent);
+  --gutter: clamp(16px, 5vw, 40px);
+  --column: 824px;
+}
+.full-review > header {
+  border-bottom: 1px solid var(--rule);
+}
+.full-bar,
+.full-page {
+  margin-inline: auto;
+  width: min(calc(100% - 2 * var(--gutter)), var(--column));
+}
+.full-bar,
+.full-bar strong,
+.full-jump,
+.full-close {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.full-bar {
+  min-height: 64px;
+  gap: 14px;
+}
+.full-bar strong {
+  margin-right: auto;
+  font-weight: 550;
+  letter-spacing: -0.02em;
+  font-size: 15px;
+}
+.full-bar strong svg {
+  color: var(--st-blue);
+}
+.full-jump,
+.full-close {
+  position: relative;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--st-ink);
+  min-height: 36px;
+  border-radius: 24px;
+}
+.full-jump {
+  padding: 0 13px;
+  border: 1px solid var(--st-line);
+  gap: 7px;
+}
+.full-jump svg {
+  color: var(--st-muted);
+}
+.full-jump select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 16px;
+}
+.full-close {
+  width: 36px;
+  background: var(--raised, var(--st-tint));
+}
+.full-jump:hover,
+.full-close:hover {
+  background: var(--st-tint);
+  color: var(--st-blue);
+}
+.full-jump:has(select:focus-visible) {
+  outline: 2px solid var(--st-blue);
+  outline-offset: 3px;
+}
+.full-scroll {
+  overflow: auto;
+  overscroll-behavior: contain;
+  flex: 1;
+  min-height: 0;
+  scrollbar-width: thin;
+  scrollbar-color: var(--st-line) transparent;
+}
+.full-scroll:focus {
+  outline: none;
+}
+.full-page {
+  padding-bottom: 20vh;
+  overflow-wrap: anywhere;
+}
+.full-intro {
+  position: relative;
+  isolation: isolate;
+  padding-block: clamp(36px, 6vh, 62px) 32px;
+}
+.full-intro:before {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 74%;
+  z-index: -1;
+  background: #c3ddee url("/study-horizon.png") center / 100% 100% no-repeat;
+  background-blend-mode: screen;
+  mask-image: radial-gradient(
+    ellipse 50% 50% at 53% 50%,
+    black 30%,
+    transparent 100%
+  );
+}
+[data-theme="dark"] .full-intro:before {
+  background-blend-mode: normal;
+  filter: sepia(1) saturate(2.2) hue-rotate(-10deg);
+  opacity: 0.74;
+}
+.full-review .full-intro h1 {
+  font:
+    500 clamp(26px, 3.2vw, 36px)/1.24 Montserrat,
+    "Inter Variable",
+    sans-serif;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  text-shadow: 0 1px 6px var(--surface);
+}
+.full-meta {
+  margin-top: 9px;
+  color: var(--st-muted);
+  font-size: 14px;
+  word-spacing: 0.14em;
+}
+.full-module {
+  padding-top: 26px;
+  outline: none;
+}
+.full-module + .full-module {
+  margin-top: 20px;
+}
+.full-module h2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: 12px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid var(--st-line);
+  font:
+    550 clamp(19px, 2.2vw, 23px)/1.32 Montserrat,
+    "Inter Variable",
+    sans-serif;
+  letter-spacing: -0.028em;
+}
+.full-module h2 span {
+  grid-column: 1/-1;
+  font:
+    600 11px/1.6 "Inter Variable",
+    sans-serif;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--st-blue);
+  margin-bottom: 5px;
+}
+.full-module h2 small {
+  font:
+    450 12px/1.4 "Inter Variable",
+    sans-serif;
+  letter-spacing: 0;
+  color: var(--st-muted);
+}
+.full-module article {
+  --indent: clamp(46px, 6vw, 68px);
+  padding: 17px 0 17px var(--indent);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 60px;
+}
+.full-module article:has(.note-content, .code-example) {
+  padding-block: 24px;
+  contain-intrinsic-size: auto 200px;
+}
+.full-module article + article {
+  border-top: 1px solid var(--rule);
+}
+.full-module h3 {
+  display: grid;
+  grid-template-columns: var(--indent) minmax(0, 1fr);
+  align-items: baseline;
+  margin-left: calc(-1 * var(--indent));
+  font-size: clamp(16px, 1.6vw, 18px);
+  font-weight: 550;
+  line-height: 1.5;
+  letter-spacing: -0.02em;
+}
+.full-module h3 span {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--st-blue);
+  padding-right: 6px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+.full-module .note-content {
+  margin-top: 9px;
+  font-size: 16px;
+  line-height: 1.75;
+  letter-spacing: -0.005em;
+  color: color-mix(in srgb, var(--st-ink) 68%, var(--st-muted));
+}
+.full-module .code-example pre {
+  max-height: none;
+}
+.full-module .code-example {
+  margin: 14px 0 0;
+  background: var(--field, #fff);
+  border-color: var(--rule);
+}
+.full-module .code-actions {
+  font-size: 12px;
+  color: var(--st-muted);
+  background: var(--raised);
+  padding: 7px 12px;
+}
+@media (max-width: 620px) {
+  .study-views-row .full-trigger {
+    width: 100%;
+    justify-content: center;
+  }
+  .full-bar {
+    gap: 8px;
+    min-height: 58px;
+  }
+  .full-bar strong {
+    font-size: 14px;
+    gap: 6px;
+  }
+  .full-jump {
+    padding-inline: 10px;
+    gap: 4px;
+  }
+  .full-jump svg:first-child {
+    display: none;
+  }
+  .full-intro {
+    padding-block: 32px 16px;
+  }
+  .full-intro:before {
+    width: 68%;
+    height: 94px;
+    opacity: 0.5;
+  }
+  [data-theme="dark"] .full-intro:before {
+    opacity: 0.44;
+  }
+  .full-meta {
+    font-size: 13px;
+  }
+  .full-module article {
+    padding: 14px 0;
+  }
+  .full-module h3 {
+    margin-left: 0;
+    --indent: 38px;
+  }
+  .full-module article:has(.note-content, .code-example) {
+    padding-block: 18px;
+  }
+  .full-module .note-content {
+    font-size: 15px;
+  }
+}
