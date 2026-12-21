@@ -1,5 +1,6 @@
 import {
   matchesImage,
+  matchesAudio,
   validDocument,
   type RoomDocument,
 } from "./src/documents";
@@ -113,7 +114,11 @@ export function localRoom(): Plugin {
         return { status: "invalid" };
       const bytes = atob(content);
       const size = bytes.length;
-      if (!validDocument(filename, size) || !matchesImage(filename, bytes))
+      if (
+        !validDocument(filename, size) ||
+        !matchesImage(filename, bytes) ||
+        !matchesAudio(filename, bytes)
+      )
         return { status: "invalid" };
       if (used + size > 104857600 || files.size >= 1000)
         return { status: "full" };

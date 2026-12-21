@@ -29,6 +29,13 @@ begin
  perform set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000001',true);
  assert public.prep_document('download',a,document_id=>msg)->>'content' like 'iVBORw0KGgo%';
  perform set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000002',true);
+ assert public.prep_document('upload',b,'bad.mp3','YQ==')->>'status'='invalid';
+ assert public.prep_document('upload',b,'bad.wav','QUJDREVGR0hJSktM')->>'status'='invalid';
+ msg := (public.prep_document('upload',b,'study.WAV','UklGRiQAAABXQVZF')->>'id')::bigint;
+ assert msg is not null;
+ perform set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000001',true);
+ assert public.prep_document('download',a,document_id=>msg)->>'content'='UklGRiQAAABXQVZF';
+ perform set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000002',true);
  perform public.prep_room('lock',token=>b);
  assert public.prep_document('download',b,document_id=>msg)->>'status'='locked';
  perform set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000003',true);

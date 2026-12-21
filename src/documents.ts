@@ -12,7 +12,8 @@ export function validDocument(name: string, size: number) {
     !/[\/\\\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]/.test(name) &&
     dot > 0 &&
     (acceptedDocuments.split(",").includes(name.slice(dot).toLowerCase()) ||
-      !!imageType(name))
+      !!imageType(name) ||
+      !!audioType(name))
   );
 }
 
@@ -36,5 +37,44 @@ export function matchesImage(name: string, header: string) {
       return /^GIF8[79]a/.test(header);
     default:
       return true;
+  }
+}
+
+const audioTypes = new Map([
+  [".mp3", "audio/mpeg"],
+  [".m4a", "audio/mp4"],
+  [".wav", "audio/wav"],
+  [".aac", "audio/aac"],
+  [".ogg", "audio/ogg"],
+  [".opus", "audio/ogg"],
+  [".flac", "audio/flac"],
+]);
+export const acceptedAudio = [...audioTypes.keys()].join(",");
+export function audioType(name: string) {
+  return audioTypes.get(name.slice(name.lastIndexOf(".")).toLowerCase()) ?? "";
+}
+
+export function matchesAudio(name: string, header: string) {
+  const type = audioType(name);
+  if (!type) return true;
+  if (header.length < 12) return false;
+  switch (type) {
+    case "audio/mpeg":
+      return (
+        header.startsWith("ID3") ||
+        /^\xff[\xe2-\xe3\xf2-\xf3\xfa-\xfb]/.test(header)
+      );
+    case "audio/mp4":
+      return header.slice(4, 8) === "ftyp";
+    case "audio/wav":
+      return header.startsWith("RIFF") && header.slice(8, 12) === "WAVE";
+    case "audio/aac":
+      return /^\xff[\xf0\xf1\xf8\xf9]/.test(header);
+    case "audio/ogg":
+      return header.startsWith("OggS");
+    case "audio/flac":
+      return header.startsWith("fLaC");
+    default:
+      return false;
   }
 }

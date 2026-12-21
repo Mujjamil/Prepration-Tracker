@@ -7,6 +7,8 @@ import {
   Check,
   Trash2,
   Paperclip,
+  Music,
+  Play,
   Image as PhotoIcon,
   Download,
   FileText,
@@ -23,6 +25,9 @@ import "./room.css";
 import {
   acceptedDocuments,
   acceptedImages,
+  acceptedAudio,
+  audioType,
+  matchesAudio,
   imageType,
   matchesImage,
   validDocument,
@@ -153,6 +158,94 @@ function ChatPhoto({
   );
 }
 
+function ChatAudio({
+  doc,
+  token,
+  close,
+}: {
+  doc: RoomDocument;
+  token: string;
+  close: () => void;
+}) {
+  const player = useRef<HTMLAudioElement>(null);
+  const [state, setState] = useState<
+    "idle" | "loading" | "ready" | "failed" | "unsupported"
+  >("idle");
+  useEffect(() => {
+    const el = player.current!;
+    return () => {
+      el.pause();
+      if (el.src) URL.revokeObjectURL(el.src);
+      el.removeAttribute("src");
+      el.load();
+    };
+  }, []);
+  async function play() {
+    setState("loading");
+    try {
+      const result = await request("download", { token, document_id: doc.id });
+      const el = player.current;
+      if (!el) return;
+      if (result.status === "locked") return close();
+      if (!result.content) throw Error();
+      const data = atob(result.content);
+      if (data.length !== doc.size || !matchesAudio(doc.name, data))
+        throw Error();
+      const bytes = Uint8Array.from(data, (c) => c.charCodeAt(0));
+      el.src = URL.createObjectURL(
+        new Blob([bytes], { type: audioType(doc.name) }),
+      );
+      setState("ready");
+      // Browsers that require another gesture still show native controls.
+      await el.play().catch(() => {});
+    } catch {
+      setState("failed");
+    }
+  }
+  return (
+    <div className="room-audio">
+      <audio
+        controls
+        hidden={state !== "ready"}
+        aria-label={doc.name}
+        ref={player}
+        onError={() => setState("unsupported")}
+        onPlay={(e) => {
+          const el = e.currentTarget;
+          el.closest(".room-history")
+            ?.querySelectorAll("audio")
+            .forEach((other) => {
+              if (other !== el) other.pause();
+            });
+        }}
+      />
+      {state === "unsupported" ? (
+        <small>Playback unavailable. Download to listen.</small>
+      ) : (
+        state !== "ready" && (
+          <button
+            type="button"
+            disabled={state === "loading"}
+            onClick={play}
+            aria-label={"Play " + doc.name}
+          >
+            {state === "loading" ? (
+              <LoaderCircle size={16} className="file-spin" />
+            ) : (
+              <Play size={15} fill="currentColor" />
+            )}
+            {state === "failed"
+              ? "Retry audio"
+              : state === "loading"
+                ? "Loading…"
+                : "Play audio"}
+          </button>
+        )
+      )}
+    </div>
+  );
+}
+
 function FileInfo({ file }: { file: Pick<RoomDocument, "name" | "size"> }) {
   return (
     <>
@@ -162,6 +255,8 @@ function FileInfo({ file }: { file: Pick<RoomDocument, "name" | "size"> }) {
         ) : (
           <PhotoIcon size={21} />
         )
+      ) : audioType(file.name) ? (
+        <Music size={21} />
       ) : (
         <FileText size={21} />
       )}
@@ -301,7 +396,7 @@ const clearOptions = {
   clear_now: {
     title: "Clear chat now",
     detail:
-      "Permanently delete all messages, images and documents for both of you. This cannot be undone. The timer setting stays the same.",
+      "Permanently delete all messages, images, audio and documents for both of you. This cannot be undone. The timer setting stays the same.",
     confirm: "Clear for both",
   },
 };
@@ -407,6 +502,7 @@ function Panel({ signedIn, close }: { signedIn: boolean; close: () => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [offline, setOffline] = useState(false);
+  const audioChooser = useRef<HTMLInputElement>(null);
   const photoChooser = useRef<HTMLInputElement>(null);
   const chooser = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
@@ -588,9 +684,26 @@ function Panel({ signedIn, close }: { signedIn: boolean; close: () => void }) {
           ? "Choose a file up to 5 MB."
           : !selected.size
             ? "This file is empty."
-            : "Choose a supported document or a JPG, PNG, WebP or GIF with a short filename.",
+            : "Choose a supported document, image or audio file with a short filename.",
       );
       return;
+    }
+    if (audioType(selected.name)) {
+      setBusy(true);
+      try {
+        const header = new Uint8Array(
+          await selected.slice(0, 12).arrayBuffer(),
+        );
+        if (!matchesAudio(selected.name, String.fromCharCode(...header)))
+          throw Error();
+      } catch {
+        setError(
+          "This audio couldn’t be read. Choose an MP3, M4A, WAV, AAC, OGG, Opus or FLAC file.",
+        );
+        return;
+      } finally {
+        setBusy(false);
+      }
     }
     if (imageType(selected.name)) {
       setBusy(true);
@@ -765,9 +878,9 @@ function Panel({ signedIn, close }: { signedIn: boolean; close: () => void }) {
             <button
               className="room-library"
               type="button"
-              aria-label="Shared documents and images"
+              aria-label="Shared documents, images and audio"
               aria-expanded={library}
-              title="Shared documents and images"
+              title="Shared documents, images and audio"
               onClick={() => {
                 setSettings(false);
                 setLibrary(!library);
@@ -804,7 +917,7 @@ function Panel({ signedIn, close }: { signedIn: boolean; close: () => void }) {
         )}
         {library && (
           <div className="room-history room-files">
-            <h3>Shared documents and images</h3>
+            <h3>Shared documents, images and audio</h3>
             {fileError ? (
               <p>{fileError}</p>
             ) : files.length ? (
@@ -873,6 +986,13 @@ function Panel({ signedIn, close }: { signedIn: boolean; close: () => void }) {
                         />
                       )}
                       {doc && fileButton(doc)}
+                      {doc && audioType(doc.name) && (
+                        <ChatAudio
+                          doc={doc}
+                          token={ticket.current}
+                          close={close}
+                        />
+                      )}
                       {doc?.name === m.body ? null : m.body}
                     </div>
                     <time dateTime={m.sent}>
@@ -982,7 +1102,28 @@ function Panel({ signedIn, close }: { signedIn: boolean; close: () => void }) {
                   aria-label="Choose image"
                   onChange={(e) => void chooseFile(e.currentTarget)}
                 />
+                <input
+                  hidden
+                  type="file"
+                  ref={audioChooser}
+                  accept={acceptedAudio}
+                  aria-label="Choose audio"
+                  onChange={(e) => void chooseFile(e.currentTarget)}
+                />
                 <div className="room-field">
+                  <button
+                    type="button"
+                    className="audio-attach"
+                    disabled={busy}
+                    aria-label="Attach audio"
+                    title="Attach music or audio (up to 5 MB)"
+                    onClick={() => {
+                      setPicking(false);
+                      audioChooser.current?.click();
+                    }}
+                  >
+                    <Music size={20} />
+                  </button>
                   <button
                     type="button"
                     className="photo-attach"

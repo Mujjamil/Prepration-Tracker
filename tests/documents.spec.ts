@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 
-test("two members can share and download documents and images", async ({
+test("two members can share and download documents, images and audio", async ({
   browser,
   baseURL,
 }) => {
@@ -92,9 +92,41 @@ test("two members can share and download documents and images", async ({
   await expect(
     sender.getByRole("button", { name: "View Diagram.PNG" }),
   ).toBeVisible();
+  const wav = Buffer.alloc(8044, 128);
+  Buffer.from(
+    "52494646641f000057415645666d74201000000001000100401f0000401f00000100080064617461401f0000",
+    "hex",
+  ).copy(wav);
+  const song = { name: "Practice.wav", mimeType: "audio/wav", buffer: wav };
+  await sender
+    .getByLabel("Choose audio")
+    .setInputFiles({ ...song, buffer: Buffer.from("not audio") });
+  await expect(sender.getByRole("alert")).toContainText(
+    "audio couldn’t be read",
+  );
+  const chooseAudio = sender.waitForEvent("filechooser");
+  await sender.getByLabel("Attach audio").click();
+  await (await chooseAudio).setFiles(song);
+  await sender.getByLabel("Send", { exact: true }).click();
+  const play = recipient.getByLabel("Play Practice.wav");
+  await play.waitFor({ timeout: 9000 });
+  await play.click();
+  await expect(recipient.locator("audio")).toHaveJSProperty("duration", 1);
+  await expect
+    .poll(() =>
+      recipient
+        .locator("audio")
+        .evaluate((el) => (el as HTMLAudioElement).currentTime),
+    )
+    .toBeGreaterThan(0);
+  const savedAudio = recipient.waitForEvent("download");
+  await recipient.getByLabel("Download Practice.wav").click();
+  expect((await readFile(await (await savedAudio).path())).equals(wav)).toBe(
+    true,
+  );
   await sender.screenshot({ path: test.info().outputPath("files.png") });
   await recipient.getByLabel("Shared documents").click();
-  await expect(recipient.locator(".room-files .room-file")).toHaveCount(3);
+  await expect(recipient.locator(".room-files .room-file")).toHaveCount(4);
   await recipient.getByText("Back to chat").click();
   const timer = (page: typeof sender) =>
     page.getByLabel("Chat history settings");

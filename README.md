@@ -71,6 +71,8 @@ After the image migration, apply [chat retention](supabase/migrations/2026122000
 
 Either member can use the timer in the room header. Keep until cleared is the default. After 24 hours deletes each message and its files based on its original send time, including existing messages already that old. Clear chat now removes the entire history for both people after confirmation and leaves the timer setting unchanged. Neither action removes downloaded copies.
 
+Apply [audio sharing](supabase/migrations/202612200006_audio.sql) after the retention migrations. The music button accepts MP3, M4A, WAV, AAC, OGG, Opus and FLAC up to 5 MiB each. Audio uses the same storage quota and deletion rules as photos. Tap Play audio to load a clip or download the original file if the browser cannot play its codec.
+
 For local testing without Supabase, Vite provides a temporary localhost room for two open windows. Anyone on this computer who knows the passcode can access the preview. It keeps the latest 100 messages in memory until the dev server restarts.
 
 ### Password reset emails
